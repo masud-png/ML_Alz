@@ -322,11 +322,33 @@ validity and trustworthiness.
 # ==============================================================================
 with tab2:
     section_header("data", "Descriptive Analytics",
-                   "Deep exploration of the dataset before modeling")
+                   "Deep exploration of both datasets before modeling")
+
+    # ── Dataset selector ──
+    ds_choice = st.radio("Select Dataset", ["Dataset 1: Clinical (2,149 rows)", "Dataset 2: Prediction (74,283 rows)"],
+                         horizontal=True, key="ds_tab2")
+    is_d1 = "Dataset 1" in ds_choice
+    active_df = df1.copy() if is_d1 else df2.copy()
+
+    # Clean columns for analysis
+    if is_d1:
+        active_df = active_df.drop(columns=["PatientID", "DoctorInCharge"], errors="ignore")
+    else:
+        active_df = active_df.drop(columns=["Unnamed: 0"], errors="ignore")
+        target2_col = [c for c in active_df.columns if "Diagnosis" in c and c != "Diagnosis"]
+        if target2_col:
+            active_df["Diagnosis"] = (active_df[target2_col[0]] == "Yes").astype(int)
+            active_df = active_df.drop(columns=target2_col, errors="ignore")
+        elif "Alzheimer's Diagnosis" in active_df.columns:
+            active_df["Diagnosis"] = (active_df["Alzheimer's Diagnosis"] == "Yes").astype(int)
+            active_df = active_df.drop(columns=["Alzheimer's Diagnosis"], errors="ignore")
+
+    divider()
 
     # ── 1.1 Dataset Introduction ──
-    section_header("overview", "Dataset Introduction")
-    st.markdown("""
+    section_header("overview", "Dataset Overview")
+    if is_d1:
+        st.markdown("""
 <div class="narrative">
 The primary dataset is the <strong>Alzheimer's Disease Dataset</strong> by Rabie El Kharoua (2024),
 sourced from <a href="https://www.kaggle.com/datasets/rabieelkharoua/alzheimers-disease-dataset" target="_blank">Kaggle</a>
@@ -337,175 +359,368 @@ medical history (family history, cardiovascular disease, diabetes, hypertension,
 clinical measurements (blood pressure, cholesterol panels), cognitive assessments
 (MMSE, FunctionalAssessment, ADL), and behavioral symptoms (memory complaints,
 confusion, disorientation, personality changes).
-<br><br>
-The <strong>prediction target</strong> is <strong>Diagnosis</strong> — a binary variable where 1 indicates
-Alzheimer's disease and 0 indicates no diagnosis. This is a <strong>classification</strong> task.
-A secondary dataset (74,283 records, 24 features) was used for supplementary EDA.
+The <strong>prediction target</strong> is <strong>Diagnosis</strong> (binary: 0=No, 1=Yes).
+</div>
+""", unsafe_allow_html=True)
+    else:
+        st.markdown("""
+<div class="narrative">
+The secondary dataset is the <strong>Alzheimer's Prediction Dataset</strong> containing
+<strong>74,283 patient records</strong> across <strong>24 features</strong> including demographics,
+lifestyle, medical history, and cognitive scores. It spans <strong>20 countries</strong> and includes
+rich categorical variables such as Smoking Status, Dietary Habits, Employment Status,
+Marital Status, Genetic Risk Factor (APOE-\u03b54 allele), Social Engagement Level,
+and Urban vs Rural Living. The target is <strong>Alzheimer's Diagnosis</strong> (Yes/No).
 </div>
 """, unsafe_allow_html=True)
 
-    # Basic stats
-    if dataset_info:
-        d1 = dataset_info["dataset1"]
-        bc1, bc2, bc3, bc4 = st.columns(4)
-        bc1.metric("Rows", f'{d1["rows"]:,}')
-        bc2.metric("Features", d1["features"])
-        bc3.metric("Numerical", d1["numerical_features"])
-        bc4.metric("Categorical", d1["categorical_features"])
+    # Basic stats row
+    num_cols = active_df.select_dtypes(include=["number"]).columns.tolist()
+    cat_cols = active_df.select_dtypes(include=["object"]).columns.tolist()
+    if "Diagnosis" in num_cols:
+        num_cols.remove("Diagnosis")
+    bc1, bc2, bc3, bc4 = st.columns(4)
+    bc1.metric("Rows", f"{len(active_df):,}")
+    bc2.metric("Features", len(num_cols) + len(cat_cols))
+    bc3.metric("Numerical", len(num_cols))
+    bc4.metric("Categorical", len(cat_cols))
+
+    # Preview
+    with st.expander("Preview raw data"):
+        st.dataframe(active_df.head(20), use_container_width=True, hide_index=True)
 
     divider()
 
     # ── 1.2 Target Distribution ──
-    section_header("target", "Target Variable Distribution")
+    section_header("chart", "Target Variable Distribution")
     if dataset_info:
-        d1 = dataset_info["dataset1"]
+        d_info = dataset_info["dataset1"] if is_d1 else dataset_info["dataset2"]
         tc1, tc2 = st.columns([1, 1])
         with tc1:
             fig_target = go.Figure(data=[go.Pie(
                 labels=["No Alzheimer's (0)", "Alzheimer's (1)"],
-                values=[d1["class_0"], d1["class_1"]],
-                hole=0.55, marker_colors=["#a78bfa", "#7c3aed"],
+                values=[d_info["class_0"], d_info["class_1"]],
+                hole=0.55,
+                marker_colors=["#a78bfa", "#7c3aed"] if is_d1 else ["#93c5fd", "#2563eb"],
                 textinfo="label+percent", textfont_size=13,
             )])
             fig_target.update_layout(**plotly_layout(
-                title="Diagnosis Distribution (Primary Dataset)",
+                title="Diagnosis Distribution (Donut Chart)",
                 height=380, showlegend=False,
             ))
             st.plotly_chart(fig_target, use_container_width=True, config=plotly_config())
         with tc2:
-            d2 = dataset_info["dataset2"]
-            fig_target2 = go.Figure(data=[go.Pie(
-                labels=["No Alzheimer's (0)", "Alzheimer's (1)"],
-                values=[d2["class_0"], d2["class_1"]],
-                hole=0.55, marker_colors=["#93c5fd", "#2563eb"],
-                textinfo="label+percent", textfont_size=13,
+            fig_bar_target = go.Figure(data=[go.Bar(
+                x=["No Alzheimer's (0)", "Alzheimer's (1)"],
+                y=[d_info["class_0"], d_info["class_1"]],
+                marker_color=["#a78bfa", "#7c3aed"] if is_d1 else ["#93c5fd", "#2563eb"],
+                text=[d_info["class_0"], d_info["class_1"]],
+                textposition="outside",
             )])
-            fig_target2.update_layout(**plotly_layout(
-                title="Diagnosis Distribution (Secondary Dataset)",
-                height=380, showlegend=False,
+            fig_bar_target.update_layout(**plotly_layout(
+                title="Diagnosis Counts (Bar Chart)",
+                height=380, yaxis_title="Count", xaxis_title="",
             ))
-            st.plotly_chart(fig_target2, use_container_width=True, config=plotly_config())
+            st.plotly_chart(fig_bar_target, use_container_width=True, config=plotly_config())
 
+        pos_rate = d_info["class_1"] / (d_info["class_0"] + d_info["class_1"]) * 100
         insight_box(
-            "<strong>Class imbalance is present but moderate.</strong> In the primary dataset, "
-            "64.6% of patients are negative and 35.4% are positive for Alzheimer's. "
-            "This ~2:1 ratio is not extreme, but we address it using <strong>stratified splits</strong>, "
-            "<strong>class_weight='balanced'</strong> in Logistic Regression and Decision Tree, and "
-            "<strong>scale_pos_weight</strong> in XGBoost to prevent the models from being biased "
-            "toward the majority class. The secondary dataset shows a similar ~59/41 split."
+            f"<strong>Class imbalance is present but moderate.</strong> "
+            f"The positive (Alzheimer's) rate is <strong>{pos_rate:.1f}%</strong> "
+            f"({d_info['class_1']:,} positive vs {d_info['class_0']:,} negative). "
+            "We address this using <strong>stratified splits</strong>, "
+            "<strong>class_weight='balanced'</strong>, and <strong>scale_pos_weight</strong> "
+            "to prevent models from being biased toward the majority class."
         )
 
     divider()
 
-    # ── 1.3 Feature Distributions and Relationships (>=4 visualizations) ──
+    # ── 1.3 Feature Distributions & Relationships ──
     section_header("chart", "Feature Distributions & Relationships",
-                   "At least four insightful visualizations with interpretations")
+                   "Interactive visualizations for both datasets")
 
-    # --- Visualization 1: Boxplots of key features by diagnosis ---
-    st.markdown("#### Visualization 1: Feature Distributions by Diagnosis (Boxplots)")
-    safe_image(os.path.join(PLOTS, "d1_boxplots.png"))
-    insight_box(
-        "<strong>Functional Assessment and ADL scores show the clearest separation</strong> between "
-        "diagnosed and non-diagnosed groups. Patients with Alzheimer's tend to have notably lower "
-        "Functional Assessment scores (median ~4 vs ~7) and lower ADL scores, indicating reduced "
-        "ability to perform daily activities. MMSE scores also trend lower for positive cases, "
-        "consistent with the cognitive decline characteristic of the disease."
-    )
-
-    divider()
-
-    # --- Visualization 2: Violin plots ---
-    st.markdown("#### Visualization 2: Feature Density by Diagnosis (Violin Plots)")
-    safe_image(os.path.join(PLOTS, "d1_violin.png"))
-    insight_box(
-        "<strong>Violin plots reveal the full distributional shape beyond what boxplots show.</strong> "
-        "For FunctionalAssessment, the diagnosed group has a left-skewed distribution concentrated "
-        "at lower values, while the non-diagnosed group is more uniformly spread. MemoryComplaints "
-        "and BehavioralProblems show bimodal patterns — patients either have significant complaints "
-        "or very few, with diagnosed patients clustering at the higher end."
-    )
-
-    divider()
-
-    # --- Visualization 3: Pair plot ---
-    st.markdown("#### Visualization 3: Pair Plot of Top Predictive Features")
-    safe_image(os.path.join(PLOTS, "d1_pairplot.png"))
-    insight_box(
-        "<strong>The pair plot reveals non-linear decision boundaries</strong> between the two classes. "
-        "FunctionalAssessment vs. ADL shows the strongest visual separation — patients in the lower-left "
-        "quadrant (low on both measures) are overwhelmingly diagnosed positive. MMSE shows moderate "
-        "separation but with more overlap, suggesting it is useful in combination with other features "
-        "but insufficient alone. These patterns explain why tree-based models outperform linear ones."
-    )
-
-    divider()
-
-    # --- Visualization 4: Categorical bars (symptoms) ---
-    st.markdown("#### Visualization 4: Symptom Prevalence by Diagnosis")
-    safe_image(os.path.join(PLOTS, "d1_symptoms.png"))
-    insight_box(
-        "<strong>MemoryComplaints and BehavioralProblems are the strongest categorical predictors.</strong> "
-        "Among patients with memory complaints, the Alzheimer's diagnosis rate is substantially higher "
-        "than among those without. Similarly, behavioral problems are much more prevalent in the positive "
-        "group. Interestingly, Confusion and Disorientation show weaker differentiation than expected, "
-        "suggesting these symptoms may appear in both groups at similar rates in this dataset."
-    )
-
-    divider()
-
-    # --- Visualization 5: Categorical feature bars ---
-    st.markdown("#### Visualization 5: Demographic Feature Breakdown")
-    safe_image(os.path.join(PLOTS, "d1_categorical_bars.png"))
-    insight_box(
-        "<strong>Demographic features show limited predictive power.</strong> The diagnosis rate is "
-        "relatively consistent across gender, ethnicity, and education level categories, suggesting "
-        "that Alzheimer's risk in this dataset is driven primarily by clinical and cognitive features "
-        "rather than demographic factors. This is an important finding for model fairness — the model "
-        "is unlikely to exhibit demographic bias."
-    )
-
-    divider()
-
-    # --- Visualization 6: Secondary dataset exploration ---
-    st.markdown("#### Visualization 6: Secondary Dataset — Country-Level Diagnosis Rates")
-    safe_image(os.path.join(PLOTS, "d2_country_rates.png"))
-    insight_box(
-        "<strong>Geographic variation in diagnosis rates is visible but modest.</strong> The secondary "
-        "dataset spans multiple countries, and while some variation exists in Alzheimer's prevalence, "
-        "no single country is a dramatic outlier. This suggests the underlying risk factors are "
-        "consistent across populations, supporting the generalizability of models trained on this data."
-    )
-
-    divider()
-
-    # ── 1.4 Correlation Heatmap ──
-    section_header("chart", "Correlation Heatmap")
-
-    st.markdown("#### Primary Dataset Correlation Matrix")
-    safe_image(os.path.join(PLOTS, "d1_correlation.png"))
-
-    if corr_info:
-        top_corrs = corr_info.get("dataset1_top_corr", {})
-        top_items = list(top_corrs.items())[:5]
-        corr_text = ", ".join([f"<strong>{k}</strong> (r={v:.3f})" for k, v in top_items])
+    # ── Correlation with Diagnosis (bar chart) ──
+    st.markdown("#### Correlation with Diagnosis")
+    corr_key = "dataset1_top_corr" if is_d1 else "dataset2_top_corr"
+    if corr_info and corr_key in corr_info:
+        corr_data = corr_info[corr_key]
+        corr_df = pd.DataFrame(list(corr_data.items()), columns=["Feature", "Abs Correlation"])
+        corr_df = corr_df.sort_values("Abs Correlation", ascending=True)
+        fig_corr_bar = go.Figure(go.Bar(
+            x=corr_df["Abs Correlation"], y=corr_df["Feature"],
+            orientation="h", marker_color="#7c3aed",
+            text=corr_df["Abs Correlation"].round(3), textposition="outside",
+        ))
+        fig_corr_bar.update_layout(**plotly_layout(
+            title=f"Top Features Correlated with Diagnosis ({'Dataset 1' if is_d1 else 'Dataset 2'})",
+            height=max(350, len(corr_df) * 35), xaxis_title="|Correlation|", yaxis_title="",
+            margin=dict(l=180, t=50, b=30, r=60),
+        ))
+        st.plotly_chart(fig_corr_bar, use_container_width=True, config=plotly_config())
+        top_feat = corr_df.iloc[-1]
         insight_box(
-            f"The features most correlated with Diagnosis are: {corr_text}. "
-            "FunctionalAssessment shows the strongest linear relationship (r=0.365), followed by "
-            "ADL (r=0.332) and MemoryComplaints (r=0.307). Notably, lifestyle factors like BMI, "
-            "smoking, and alcohol show near-zero correlation with diagnosis, suggesting their "
-            "predictive value is limited in a linear context — though tree-based models may still "
-            "capture non-linear interactions."
+            f"<strong>{top_feat['Feature']}</strong> has the strongest linear correlation with Diagnosis "
+            f"(|r| = {top_feat['Abs Correlation']:.3f}). Features with higher absolute correlation are "
+            "more likely to be useful predictors in linear models, though tree-based models can also "
+            "capture non-linear relationships invisible to correlation analysis."
         )
 
-    st.markdown("#### Secondary Dataset Correlation Matrix")
-    safe_image(os.path.join(PLOTS, "d2_correlation.png"))
-    insight_box(
-        "<strong>The secondary dataset shows a different correlation structure.</strong> Age is the "
-        "dominant correlated feature (r=0.42), while Education Level and BMI show near-zero "
-        "linear correlation. This contrast with the primary dataset highlights how feature "
-        "importance can vary across data sources and underscores the value of using the clinically "
-        "richer primary dataset for our modeling pipeline."
-    )
+    divider()
+
+    # ── Interactive Feature Explorer ──
+    st.markdown("#### Interactive Feature Explorer")
+    if num_cols:
+        selected_feat = st.selectbox("Select a numerical feature to explore:",
+                                     num_cols, key="feat_explorer")
+        fe1, fe2 = st.columns(2)
+        with fe1:
+            fig_hist = px.histogram(
+                active_df, x=selected_feat, color=active_df["Diagnosis"].map({0: "No", 1: "Yes"}),
+                barmode="overlay", opacity=0.7,
+                color_discrete_map={"No": "#a78bfa", "Yes": "#7c3aed"},
+                title=f"Distribution of {selected_feat} by Diagnosis",
+            )
+            fig_hist.update_layout(**plotly_layout(height=400, xaxis_title=selected_feat, yaxis_title="Count"))
+            st.plotly_chart(fig_hist, use_container_width=True, config=plotly_config())
+        with fe2:
+            fig_violin = go.Figure()
+            for diag_val, name, color in [(0, "No Alzheimer's", "#a78bfa"), (1, "Alzheimer's", "#7c3aed")]:
+                subset = active_df[active_df["Diagnosis"] == diag_val][selected_feat].dropna()
+                fig_violin.add_trace(go.Violin(
+                    y=subset, name=name, box_visible=True, meanline_visible=True,
+                    fillcolor=color, line_color=color, opacity=0.7,
+                ))
+            fig_violin.update_layout(**plotly_layout(
+                title=f"{selected_feat} — Violin Plot by Diagnosis",
+                height=400, yaxis_title=selected_feat, showlegend=True,
+            ))
+            st.plotly_chart(fig_violin, use_container_width=True, config=plotly_config())
+        insight_box(
+            f"The histogram shows how <strong>{selected_feat}</strong> is distributed across both "
+            "diagnosis groups, while the violin plot reveals the full density shape. Look for "
+            "separation between the two groups — features where the distributions barely overlap "
+            "are the strongest predictors."
+        )
+
+    divider()
+
+    # ── Box Plots — Key Features by Diagnosis ──
+    st.markdown("#### Box Plots — Key Features by Diagnosis")
+    if is_d1:
+        box_feats = ["MMSE", "FunctionalAssessment", "ADL", "Age", "BMI", "SleepQuality"]
+    else:
+        box_feats = [c for c in ["Age", "Cognitive Test Score", "BMI", "Education Level"] if c in num_cols]
+
+    if box_feats:
+        n_box = len(box_feats)
+        ncols_box = min(3, n_box)
+        nrows_box = (n_box + ncols_box - 1) // ncols_box
+        fig_box = make_subplots(rows=nrows_box, cols=ncols_box,
+                                subplot_titles=box_feats[:n_box])
+        for i, feat in enumerate(box_feats[:n_box]):
+            row = i // ncols_box + 1
+            col = i % ncols_box + 1
+            for diag_val, name, color in [(0, "No", "#a78bfa"), (1, "Yes", "#7c3aed")]:
+                subset = active_df[active_df["Diagnosis"] == diag_val][feat].dropna()
+                fig_box.add_trace(go.Box(
+                    y=subset, name=name, marker_color=color,
+                    showlegend=(i == 0),
+                ), row=row, col=col)
+        fig_box.update_layout(**plotly_layout(
+            title=f"Key Feature Distributions by Diagnosis ({'Dataset 1' if is_d1 else 'Dataset 2'})",
+            height=350 * nrows_box, showlegend=True,
+        ))
+        st.plotly_chart(fig_box, use_container_width=True, config=plotly_config())
+        if is_d1:
+            insight_box(
+                "<strong>FunctionalAssessment and ADL show the clearest separation</strong> between "
+                "diagnosed and non-diagnosed groups. Patients with Alzheimer's have notably lower "
+                "Functional Assessment scores (median ~4 vs ~7) and lower ADL scores. "
+                "MMSE also trends lower for positive cases, consistent with cognitive decline."
+            )
+        else:
+            insight_box(
+                "<strong>Age shows the strongest separation</strong> in Dataset 2 — older patients "
+                "have higher Alzheimer's rates. Cognitive Test Score, BMI, and Education Level "
+                "show less visual separation, suggesting non-linear or interaction effects."
+            )
+
+    divider()
+
+    # ── Categorical Features — Diagnosis Rate ──
+    st.markdown("#### Categorical Features — Diagnosis Rate")
+    if is_d1:
+        cat_map = {
+            "Gender": {0: "Male", 1: "Female"},
+            "Ethnicity": {0: "Caucasian", 1: "African Am.", 2: "Asian", 3: "Other"},
+            "EducationLevel": {0: "None", 1: "High School", 2: "Bachelor's", 3: "Higher"},
+            "Smoking": {0: "No", 1: "Yes"},
+            "FamilyHistoryAlzheimers": {0: "No", 1: "Yes"},
+            "Depression": {0: "No", 1: "Yes"},
+        }
+        cat_feats = [c for c in cat_map.keys() if c in active_df.columns]
+    else:
+        cat_feats = [c for c in cat_cols if c not in ["Country"] and active_df[c].nunique() <= 5][:6]
+        cat_map = {}
+
+    if cat_feats:
+        cat_sel = st.selectbox("Select categorical feature:", cat_feats, key="cat_explorer")
+        temp = active_df.copy()
+        if cat_sel in cat_map:
+            temp[cat_sel] = temp[cat_sel].map(cat_map[cat_sel]).fillna(temp[cat_sel])
+        cat_rates = temp.groupby(cat_sel)["Diagnosis"].agg(["mean", "count"]).reset_index()
+        cat_rates.columns = [cat_sel, "Alzheimer's Rate", "Count"]
+        cat_rates["Alzheimer's Rate"] = cat_rates["Alzheimer's Rate"] * 100
+
+        cr1, cr2 = st.columns(2)
+        with cr1:
+            fig_cat = px.bar(
+                cat_rates, x=cat_sel, y="Alzheimer's Rate",
+                color="Alzheimer's Rate",
+                color_continuous_scale=["#a78bfa", "#7c3aed"],
+                text=cat_rates["Alzheimer's Rate"].round(1).astype(str) + "%",
+                title=f"Alzheimer's Rate by {cat_sel}",
+            )
+            fig_cat.update_layout(**plotly_layout(height=400, yaxis_title="Diagnosis Rate (%)", xaxis_title=""))
+            fig_cat.update_traces(textposition="outside")
+            st.plotly_chart(fig_cat, use_container_width=True, config=plotly_config())
+        with cr2:
+            fig_count = px.bar(
+                cat_rates, x=cat_sel, y="Count",
+                color=cat_sel, title=f"Sample Count by {cat_sel}",
+                color_discrete_sequence=px.colors.qualitative.Pastel,
+            )
+            fig_count.update_layout(**plotly_layout(height=400, yaxis_title="Count", xaxis_title="", showlegend=False))
+            st.plotly_chart(fig_count, use_container_width=True, config=plotly_config())
+        insight_box(
+            f"The bar chart shows the Alzheimer's diagnosis rate across <strong>{cat_sel}</strong> "
+            "categories, alongside sample counts. Relatively uniform rates across categories "
+            "suggest the feature has limited standalone predictive power, while large differences "
+            "indicate a strong association with diagnosis."
+        )
+
+    divider()
+
+    # ── Symptom Prevalence Dumbbell Chart (Dataset 1 only) ──
+    if is_d1:
+        st.markdown("#### Symptom Prevalence — Dumbbell Chart")
+        symptom_feats = ["MemoryComplaints", "BehavioralProblems", "Confusion",
+                         "Disorientation", "PersonalityChanges", "DifficultyCompletingTasks", "Forgetfulness"]
+        symptom_feats = [f for f in symptom_feats if f in active_df.columns]
+        if symptom_feats:
+            symp_df = pd.DataFrame({
+                "Symptom": symptom_feats,
+                "No Alzheimer's": [active_df[active_df["Diagnosis"] == 0][f].mean() * 100 for f in symptom_feats],
+                "Alzheimer's": [active_df[active_df["Diagnosis"] == 1][f].mean() * 100 for f in symptom_feats],
+            }).sort_values("Alzheimer's", ascending=True)
+
+            fig_dumbbell = go.Figure()
+            for _, row in symp_df.iterrows():
+                fig_dumbbell.add_trace(go.Scatter(
+                    x=[row["No Alzheimer's"], row["Alzheimer's"]], y=[row["Symptom"], row["Symptom"]],
+                    mode="lines", line=dict(color="#d1d5db", width=2), showlegend=False,
+                ))
+            fig_dumbbell.add_trace(go.Scatter(
+                x=symp_df["No Alzheimer's"], y=symp_df["Symptom"], mode="markers",
+                marker=dict(size=12, color="#a78bfa"), name="No Alzheimer's",
+            ))
+            fig_dumbbell.add_trace(go.Scatter(
+                x=symp_df["Alzheimer's"], y=symp_df["Symptom"], mode="markers",
+                marker=dict(size=12, color="#7c3aed"), name="Alzheimer's",
+            ))
+            fig_dumbbell.update_layout(**plotly_layout(
+                title="Symptom Prevalence by Diagnosis Group",
+                height=400, xaxis_title="Prevalence (%)", yaxis_title="",
+                margin=dict(l=200, t=50, b=30, r=40),
+            ))
+            st.plotly_chart(fig_dumbbell, use_container_width=True, config=plotly_config())
+            insight_box(
+                "<strong>MemoryComplaints and BehavioralProblems show the largest gap</strong> between "
+                "diagnosed and non-diagnosed groups. The dumbbell chart makes it easy to see which "
+                "symptoms are most differentiating — the wider the gap between the two dots, the "
+                "more predictive that symptom is for Alzheimer's diagnosis."
+            )
+
+    # ── Country Choropleth Map (Dataset 2 only) ──
+    if not is_d1:
+        st.markdown("#### Country-Level Diagnosis Rates — Choropleth Map")
+        if "Country" in active_df.columns:
+            country_stats = active_df.groupby("Country")["Diagnosis"].agg(["mean", "count"]).reset_index()
+            country_stats.columns = ["Country", "AlzRate", "Count"]
+            country_stats["AlzRate"] = country_stats["AlzRate"] * 100
+            country_stats = country_stats[country_stats["Count"] >= 50]
+
+            iso_map = {
+                "Argentina": "ARG", "Australia": "AUS", "Brazil": "BRA", "Canada": "CAN",
+                "China": "CHN", "Colombia": "COL", "Egypt": "EGY", "France": "FRA",
+                "Germany": "DEU", "India": "IND", "Indonesia": "IDN", "Italy": "ITA",
+                "Japan": "JPN", "Mexico": "MEX", "Nigeria": "NGA", "South Africa": "ZAF",
+                "South Korea": "KOR", "Spain": "ESP", "Sweden": "SWE", "UK": "GBR",
+                "United Kingdom": "GBR", "United States": "USA", "US": "USA",
+                "Russia": "RUS", "Turkey": "TUR", "Thailand": "THA",
+            }
+            country_stats["ISO"] = country_stats["Country"].map(iso_map)
+            country_stats = country_stats.dropna(subset=["ISO"])
+
+            fig_map = px.choropleth(
+                country_stats, locations="ISO", color="AlzRate",
+                hover_name="Country",
+                hover_data={"AlzRate": ":.1f", "Count": True, "ISO": False},
+                color_continuous_scale="RdYlGn_r",
+                title="Alzheimer's Diagnosis Rate by Country",
+                labels={"AlzRate": "Diagnosis Rate (%)"},
+            )
+            fig_map.update_layout(**plotly_layout(height=500, geo=dict(showframe=False, showcoastlines=True)))
+            st.plotly_chart(fig_map, use_container_width=True, config=plotly_config())
+            insight_box(
+                "<strong>Geographic variation in diagnosis rates is visible but modest.</strong> "
+                "The choropleth map shows Alzheimer's prevalence across 20 countries. No single "
+                "country is a dramatic outlier, suggesting the underlying risk factors are "
+                "consistent across populations and supporting model generalizability."
+            )
+
+    divider()
+
+    # ── 1.4 Correlation Heatmap (interactive Plotly) ──
+    section_header("chart", "Correlation Heatmap")
+    num_for_corr = active_df.select_dtypes(include=["number"])
+    if len(num_for_corr.columns) > 1:
+        corr_matrix = num_for_corr.corr()
+        # Mask upper triangle
+        mask = np.triu(np.ones_like(corr_matrix, dtype=bool), k=1)
+        corr_masked = corr_matrix.where(~mask)
+
+        fig_heatmap = go.Figure(data=go.Heatmap(
+            z=corr_masked.values, x=corr_matrix.columns.tolist(),
+            y=corr_matrix.columns.tolist(),
+            colorscale="RdBu_r", zmid=0, zmin=-1, zmax=1,
+            text=corr_masked.round(2).values, texttemplate="%{text}",
+            textfont={"size": 8 if len(corr_matrix) > 15 else 10},
+            hovertemplate="<b>%{x}</b> vs <b>%{y}</b><br>Correlation: %{z:.3f}<extra></extra>",
+        ))
+        fig_heatmap.update_layout(**plotly_layout(
+            title=f"Correlation Heatmap ({'Dataset 1' if is_d1 else 'Dataset 2'})",
+            height=max(500, len(corr_matrix) * 22),
+            xaxis=dict(tickangle=-45, tickfont=dict(size=8 if len(corr_matrix) > 15 else 10)),
+            yaxis=dict(tickfont=dict(size=8 if len(corr_matrix) > 15 else 10)),
+            margin=dict(l=120, b=120, t=50, r=20),
+        ))
+        st.plotly_chart(fig_heatmap, use_container_width=True, config=plotly_config())
+
+        if is_d1:
+            insight_box(
+                "FunctionalAssessment (r=0.365), ADL (r=0.332), and MemoryComplaints (r=0.307) "
+                "show the strongest linear correlations with Diagnosis. Lifestyle factors like BMI, "
+                "smoking, and alcohol show near-zero correlation, suggesting their predictive value "
+                "is limited in a linear context — though tree-based models may capture non-linear interactions."
+            )
+        else:
+            insight_box(
+                "<strong>Age (r=0.42) dominates the correlation structure</strong> in Dataset 2, "
+                "while Education Level and BMI show near-zero linear correlation. This contrast "
+                "with Dataset 1 highlights how feature importance varies across data sources "
+                "and underscores the value of the clinically richer primary dataset."
+            )
 
 
 # ==============================================================================
