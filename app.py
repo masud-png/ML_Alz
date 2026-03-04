@@ -135,10 +135,10 @@ with _toggle_col2:
     SHOW_CODE = st.toggle("\U0001f50d Code", value=False, help="Show the Python behind each figure")
 
 def show_code(code, label="View Python Code"):
-    """Render a code expander when the toggle is on."""
+    """Show the code directly when the toggle is on — no accordion."""
     if SHOW_CODE:
-        with st.expander(f"\U0001f4bb {label}", expanded=False):
-            st.code(code.strip(), language="python")
+        st.caption(f"\U0001f4bb {label}")
+        st.code(code.strip(), language="python")
 
 # ── Data Loading ───────────────────────────────────────────────────────────────
 @st.cache_data
@@ -1049,11 +1049,11 @@ provide consistent, locally accurate feature attributions for every prediction.
     if shap_imp_df is not None:
         top_shap = shap_imp_df.head(10).copy()
         fig_shap_bar = go.Figure(go.Bar(
-            x=top_shap["Mean_Abs_SHAP"].values[::-1],
+            x=top_shap["Mean |SHAP|"].values[::-1],
             y=top_shap["Feature"].values[::-1],
             orientation="h",
             marker_color="#7c3aed",
-            text=top_shap["Mean_Abs_SHAP"].values[::-1].round(3),
+            text=top_shap["Mean |SHAP|"].values[::-1].round(3),
             textposition="outside",
         ))
         fig_shap_bar.update_layout(**plotly_layout(
@@ -1065,7 +1065,7 @@ provide consistent, locally accurate feature attributions for every prediction.
     else:
         safe_image(os.path.join(PLOTS, "shap_bar.png"))
 
-    show_code("top = shap_imp_df.head(10)\nfig = go.Figure(go.Bar(\n    x=top['Mean_Abs_SHAP'][::-1],\n    y=top['Feature'][::-1],\n    orientation='h',\n    marker_color='#7c3aed'))\nst.plotly_chart(fig)", 'SHAP Feature Importance Bar')
+    show_code("top = shap_imp_df.head(10)\nfig = go.Figure(go.Bar(\n    x=top['Mean |SHAP|'][::-1],\n    y=top['Feature'][::-1],\n    orientation='h',\n    marker_color='#7c3aed'))\nst.plotly_chart(fig)", 'SHAP Feature Importance Bar')
     insight_box(
         "<strong>FunctionalAssessment (mean |SHAP|=1.33) is the single most important feature</strong>, "
         "followed by ADL (1.10), MemoryComplaints (0.83), and MMSE (0.82). These top four features "
