@@ -1,0 +1,35 @@
+Loading data...
+X_train=(1504, 32), X_test=(645, 32)
+
+HP Tuning (18 configs)...
+  [1/18] h=64, lr=0.001, alpha=0.0001(~dr=0.2) -> F1=0.8134
+  [2/18] h=64, lr=0.001, alpha=0.001(~dr=0.3) -> F1=0.8115
+  [3/18] h=64, lr=0.001, alpha=0.01(~dr=0.5) -> F1=0.8119
+  [4/18] h=64, lr=0.01, alpha=0.0001(~dr=0.2) -> F1=0.8134
+  [5/18] h=64, lr=0.01, alpha=0.001(~dr=0.3) -> F1=0.8126
+  [6/18] h=64, lr=0.01, alpha=0.01(~dr=0.5) -> F1=0.8154
+  [7/18] h=128, lr=0.001, alpha=0.0001(~dr=0.2) -> F1=0.7977
+  [8/18] h=128, lr=0.001, alpha=0.001(~dr=0.3) -> F1=0.7977
+  [9/18] h=128, lr=0.001, alpha=0.01(~dr=0.5) -> F1=0.7957
+  [10/18] h=128, lr=0.01, alpha=0.0001(~dr=0.2) -> F1=0.7875
+  [11/18] h=128, lr=0.01, alpha=0.001(~dr=0.3) -> F1=0.8134
+  [12/18] h=128, lr=0.01, alpha=0.01(~dr=0.5) -> F1=0.7857
+  [13/18] h=256, lr=0.001, alpha=0.0001(~dr=0.2) -> F1=0.8079
+  [14/18] h=256, lr=0.001, alpha=0.001(~dr=0.3) -> F1=0.8079
+  [15/18] h=256, lr=0.001, alpha=0.01(~dr=0.5) -> F1=0.8064
+  [16/18] h=256, lr=0.01, alpha=0.0001(~dr=0.2) -> F1=0.8085
+  [17/18] h=256, lr=0.01, alpha=0.001(~dr=0.3) -> F1=0.8203
+  [18/18] h=256, lr=0.01, alpha=0.01(~dr=0.5) -> F1=0.8057
+
+Best: h=256, lr=0.01, alpha=0.001, F1=0.8203
+
+Training final model with loss curve tracking...
+  Epoch 10/50: train_loss=0.0172, val_loss=0.0143, train_acc=0.9950, val_acc=0.9934
+  Epoch 20/50: train_loss=0.0527, val_loss=0.0572, train_acc=0.9792, val_acc=0.9801
+  Epoch 30/50: train_loss=0.0287, val_loss=0.0553, train_acc=0.9909, val_acc=0.9867
+  Epoch 40/50: train_loss=0.0328, val_loss=0.0608, train_acc=0.9884, val_acc=0.9834
+  Epoch 50/50: train_loss=0.0743, val_loss=0.0597, train_acc=0.9751, val_acc=0.9734
+
+Final test metrics: {'Accuracy': 0.7984, 'Precision': 0.7854, 'Recall': 0.7626, 'F1-macro': 0.7711, 'AUC-ROC': 0.8612, 'Model': 'MLP (Tuned)'}
+Saved mlp_model.joblib
+Creating Keras .h5 model...

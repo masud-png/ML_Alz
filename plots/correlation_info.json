@@ -1,0 +1,20 @@
+{
+  "dataset1_top_corr": {
+    "FunctionalAssessment": 0.364898306576915,
+    "ADL": 0.33234591625477783,
+    "MemoryComplaints": 0.3067423937056194,
+    "MMSE": 0.2371256070735205,
+    "BehavioralProblems": 0.22435040084779004,
+    "SleepQuality": 0.056548086007109026,
+    "EducationLevel": 0.04396584958332179,
+    "CholesterolHDL": 0.04258404132800139,
+    "Hypertension": 0.03508003438192652,
+    "FamilyHistoryAlzheimers": 0.032899747522747325
+  },
+  "dataset2_top_corr": {
+    "Age": 0.4199226502179315,
+    "Education Level": 0.0037321898335641807,
+    "BMI": 0.0017026436506842018,
+    "Cognitive Test Score": 0.0011417359114448506
+  }
+}

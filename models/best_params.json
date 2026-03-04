@@ -1,0 +1,29 @@
+{
+  "Logistic Regression": {
+    "max_iter": 1000,
+    "class_weight": "balanced"
+  },
+  "Decision Tree": {
+    "max_depth": 5,
+    "min_samples_leaf": 10
+  },
+  "Random Forest": {
+    "class_weight": "balanced",
+    "max_depth": 5,
+    "n_estimators": 200
+  },
+  "XGBoost": {
+    "learning_rate": 0.05,
+    "max_depth": 5,
+    "n_estimators": 100
+  },
+  "MLP Neural Network": {
+    "hidden_units": 256,
+    "learning_rate": 0.01,
+    "dropout_rate": 0.3,
+    "alpha_l2": 0.001,
+    "epochs": 50,
+    "batch_size": 32,
+    "architecture": "Input(32) -> Dense(256,ReLU) -> Dropout(0.3) -> Dense(256,ReLU) -> Dropout(0.3) -> Dense(1,Sigmoid)"
+  }
+}

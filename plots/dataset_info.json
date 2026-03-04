@@ -1,0 +1,22 @@
+{
+  "dataset1": {
+    "name": "Alzheimer's Disease Dataset (Rabie El Kharoua, 2024)",
+    "rows": 2149,
+    "features": 32,
+    "numerical_features": 32,
+    "categorical_features": 0,
+    "target": "Diagnosis (0=No, 1=Yes)",
+    "class_0": 1389,
+    "class_1": 760
+  },
+  "dataset2": {
+    "name": "Alzheimer's Prediction Dataset",
+    "rows": 74283,
+    "features": 24,
+    "numerical_features": 4,
+    "categorical_features": 20,
+    "target": "Diagnosis (0=No, 1=Yes)",
+    "class_0": 43570,
+    "class_1": 30713
+  }
+}

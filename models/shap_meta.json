@@ -1,0 +1,16 @@
+{
+  "best_model": "XGBoost",
+  "top_features": [
+    "FunctionalAssessment",
+    "ADL",
+    "MemoryComplaints",
+    "MMSE",
+    "BehavioralProblems",
+    "CholesterolLDL",
+    "DietQuality",
+    "CholesterolTotal"
+  ],
+  "expected_value": -0.0045515694655478,
+  "high_risk_patient_idx": 2,
+  "high_risk_patient_prob": 0.9704016447067261
+}
