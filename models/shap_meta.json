@@ -3,14 +3,25 @@
   "top_features": [
     "FunctionalAssessment",
     "ADL",
-    "MemoryComplaints",
     "MMSE",
+    "MemoryComplaints",
     "BehavioralProblems",
-    "CholesterolLDL",
+    "Age",
+    "CholesterolTriglycerides",
+    "BMI",
     "DietQuality",
     "CholesterolTotal"
   ],
-  "expected_value": -0.0045515694655478,
-  "high_risk_patient_idx": 2,
-  "high_risk_patient_prob": 0.9704016447067261
+  "top_shap_values": [
+    0.996399998664856,
+    0.8690999746322632,
+    0.6150000095367432,
+    0.6146000027656555,
+    0.5029000043869019,
+    0.03280000016093254,
+    0.032499998807907104,
+    0.028200000524520874,
+    0.02810000069439411,
+    0.026499999687075615
+  ]
 }

@@ -2,7 +2,6 @@
   "numerical_features": [
     "Age",
     "Gender",
-    "Ethnicity",
     "EducationLevel",
     "BMI",
     "Smoking",
@@ -33,11 +32,12 @@
     "DifficultyCompletingTasks",
     "Forgetfulness"
   ],
-  "categorical_features": [],
+  "categorical_features": [
+    "Ethnicity"
+  ],
   "feature_names": [
     "Age",
     "Gender",
-    "Ethnicity",
     "EducationLevel",
     "BMI",
     "Smoking",
@@ -66,7 +66,11 @@
     "Disorientation",
     "PersonalityChanges",
     "DifficultyCompletingTasks",
-    "Forgetfulness"
+    "Forgetfulness",
+    "Ethnicity_0",
+    "Ethnicity_1",
+    "Ethnicity_2",
+    "Ethnicity_3"
   ],
   "train_size": 1504,
   "test_size": 645,

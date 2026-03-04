@@ -10,6 +10,8 @@ import os, json, warnings
 import numpy as np
 import pandas as pd
 import joblib
+import sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from keras_wrapper import KerasMLPWrapper  # noqa: F401 — needed for joblib unpickling
 import plotly.express as px
 import plotly.graph_objects as go
 from plotly.subplots import make_subplots

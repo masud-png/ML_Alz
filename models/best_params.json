@@ -21,9 +21,11 @@
     "hidden_units": 256,
     "learning_rate": 0.01,
     "dropout_rate": 0.3,
-    "alpha_l2": 0.001,
     "epochs": 50,
-    "batch_size": 32,
-    "architecture": "Input(32) -> Dense(256,ReLU) -> Dropout(0.3) -> Dense(256,ReLU) -> Dropout(0.3) -> Dense(1,Sigmoid)"
+    "batch_size": 64,
+    "architecture": "Input(35)->Dense(256,ReLU)->Dropout(0.3)->Dense(256,ReLU)->Dropout(0.3)->Dense(1,Sigmoid)",
+    "optimizer": "Adam",
+    "loss": "binary_crossentropy",
+    "framework": "Keras/TensorFlow"
   }
 }

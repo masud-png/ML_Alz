@@ -1,7 +1,6 @@
 {
   "Age": 75.0,
   "Gender": 1.0,
-  "Ethnicity": 0.0,
   "EducationLevel": 1.0,
   "BMI": 27.926539777544676,
   "Smoking": 0.0,
@@ -30,5 +29,6 @@
   "Disorientation": 0.0,
   "PersonalityChanges": 0.0,
   "DifficultyCompletingTasks": 0.0,
-  "Forgetfulness": 0.0
+  "Forgetfulness": 0.0,
+  "Ethnicity": 0
 }
