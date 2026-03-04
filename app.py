@@ -129,10 +129,10 @@ def plotly_layout(**kwargs):
     defaults.update(kwargs)
     return defaults
 
-# ── Show Code Toggle (top-right) ───────────────────────────────────────────────
-_toggle_col1, _toggle_col2 = st.columns([5, 1])
-with _toggle_col2:
-    SHOW_CODE = st.toggle("\U0001f50d Code", value=False, help="Show the Python behind each figure")
+# ── Expose Code toggle (top toolbar) ──────────────────────────────────────────
+with st.popover("\u2699\ufe0f Settings"):
+    SHOW_CODE = st.toggle("Expose code", value=False,
+                           help="Show the Python behind each figure")
 
 def show_code(code, label="View Python Code"):
     """Show the code directly when the toggle is on — no accordion."""
