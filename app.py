@@ -129,14 +129,9 @@ def plotly_layout(**kwargs):
     defaults.update(kwargs)
     return defaults
 
-# ── Expose Code toggle (top toolbar) ──────────────────────────────────────────
-with st.popover("\u2699\ufe0f Settings"):
-    SHOW_CODE = st.toggle("Expose code", value=False,
-                           help="Show the Python behind each figure")
-
 def show_code(code, label="View Python Code"):
-    """Show the code directly when the toggle is on — no accordion."""
-    if SHOW_CODE:
+    """Show the code directly when the toggle is on."""
+    if st.session_state.get("show_code", False):
         st.caption(f"\U0001f4bb {label}")
         st.code(code.strip(), language="python")
 
@@ -196,14 +191,19 @@ with full explainability via SHAP analysis and interactive risk prediction.</p>
 """, unsafe_allow_html=True)
 
 # ==============================================================================
-# TABS  (required by assignment: use st.tabs with 4 tabs)
+# TABS + Expose Code toggle on the same row
 # ==============================================================================
-tab1, tab2, tab3, tab4 = st.tabs([
-    "Executive Summary",
-    "Descriptive Analytics",
-    "Model Performance",
-    "Explainability & Interactive Prediction",
-])
+_tab_row_left, _tab_row_right = st.columns([6, 1])
+with _tab_row_right:
+    st.markdown("<div style='height:0.5rem'></div>", unsafe_allow_html=True)
+    SHOW_CODE = st.toggle("Expose code", value=False, key="show_code")
+with _tab_row_left:
+    tab1, tab2, tab3, tab4 = st.tabs([
+        "Executive Summary",
+        "Descriptive Analytics",
+        "Model Performance",
+        "Explainability & Interactive Prediction",
+    ])
 
 # ==============================================================================
 # TAB 1 — EXECUTIVE SUMMARY  (4 pts)
