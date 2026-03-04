@@ -129,6 +129,32 @@ def plotly_layout(**kwargs):
     defaults.update(kwargs)
     return defaults
 
+# ── Sidebar: Show Code Toggle ──────────────────────────────────────────────────
+with st.sidebar:
+    st.markdown('<div style="font-size:1.1rem;font-weight:800;color:var(--text-primary);letter-spacing:-0.01em;">Alzheimer\'s Classification</div><div style="font-size:0.78rem;color:var(--text-muted);margin-top:0.2rem;">ML Research Dashboard</div>', unsafe_allow_html=True)
+    st.markdown("---")
+    SHOW_CODE = st.toggle("\U0001f50d Show Code Behind Figures", value=False,
+                           help="Reveal the Python code that produced each figure, table, and metric")
+    st.markdown('<div style="font-size:0.72rem;color:var(--text-muted);margin-top:1rem;">Built with Streamlit, scikit-learn, XGBoost, Keras & SHAP</div>', unsafe_allow_html=True)
+
+    """Show the Python source behind a figure/metric when the sidebar toggle is on."""
+    if SHOW_CODE:
+        with st.expander(f"\U0001f4bb {label}", expanded=False):
+            st.code(code.strip(), language="python")
+
+# ── Sidebar: Inspect Code Toggle ───────────────────────────────────────────────
+with st.sidebar:
+    st.markdown("### \U0001f9e0 Alzheimer\'s ML")
+    st.markdown("---")
+    SHOW_CODE = st.toggle("\U0001f50d Inspect Code", value=False,
+                           help="Show the Python that produced each figure")
+
+def show_code(code, label="View Python Code"):
+    """Render a code expander when the sidebar toggle is on."""
+    if SHOW_CODE:
+        with st.expander(f"\U0001f4bb {label}", expanded=False):
+            st.code(code.strip(), language="python")
+
 # ── Data Loading ───────────────────────────────────────────────────────────────
 @st.cache_data
 def load_datasets():
@@ -314,6 +340,7 @@ validity and trustworthiness.
         top8.columns = ["Feature", "Mean |SHAP|"]
         top8["Mean |SHAP|"] = top8["Mean |SHAP|"].round(4)
         st.dataframe(top8, use_container_width=True, hide_index=True)
+        show_code("top8 = shap_imp_df.head(8).copy()\ntop8.columns = ['Feature', 'Mean |SHAP|']\nst.dataframe(top8, hide_index=True)", 'SHAP Feature Table')
         insight_box("The top 5 features are all <strong>cognitive and functional assessments</strong>, "
                     "confirming that the model relies on clinically validated indicators rather than "
                     "spurious correlations. Demographic features like Age and Gender have minimal impact.")
@@ -426,6 +453,7 @@ and Urban vs Rural Living. The target is <strong>Alzheimer's Diagnosis</strong> 
             st.plotly_chart(fig_bar_target, use_container_width=True, config=plotly_config())
 
         pos_rate = d_info["class_1"] / (d_info["class_0"] + d_info["class_1"]) * 100
+        show_code("fig = go.Figure(data=[go.Pie(\n    labels=['No Alzheimers', 'Alzheimers'],\n    values=[class_0, class_1], hole=0.55)])\nst.plotly_chart(fig)", 'Target Distribution (Donut + Bar)')
         insight_box(
             f"<strong>Class imbalance is present but moderate.</strong> "
             f"The positive (Alzheimer's) rate is <strong>{pos_rate:.1f}%</strong> "
@@ -460,6 +488,7 @@ and Urban vs Rural Living. The target is <strong>Alzheimer's Diagnosis</strong> 
         ))
         st.plotly_chart(fig_corr_bar, use_container_width=True, config=plotly_config())
         top_feat = corr_df.iloc[-1]
+        show_code("corr_df = pd.DataFrame(\n    corr_info[key].items(),\n    columns=['Feature', '|r|'])\nfig = go.Figure(go.Bar(\n    x=corr_df['|r|'], y=corr_df['Feature'],\n    orientation='h'))\nst.plotly_chart(fig)", 'Correlation with Diagnosis')
         insight_box(
             f"<strong>{top_feat['Feature']}</strong> has the strongest linear correlation with Diagnosis "
             f"(|r| = {top_feat['Abs Correlation']:.3f}). Features with higher absolute correlation are "
@@ -497,6 +526,7 @@ and Urban vs Rural Living. The target is <strong>Alzheimer's Diagnosis</strong> 
                 height=400, yaxis_title=selected_feat, showlegend=True,
             ))
             st.plotly_chart(fig_violin, use_container_width=True, config=plotly_config())
+        show_code("fig_hist = px.histogram(df, x=feat,\n    color=df['Diagnosis'].map({0:'No',1:'Yes'}),\n    barmode='overlay')\nfig_violin = go.Figure()\nfor diag, name in [(0,'No'),(1,'Yes')]:\n    fig_violin.add_trace(go.Violin(\n        y=df[df['Diagnosis']==diag][feat],\n        box_visible=True))\nst.plotly_chart(fig_hist)\nst.plotly_chart(fig_violin)", 'Feature Explorer (Histogram + Violin)')
         insight_box(
             f"The histogram shows how <strong>{selected_feat}</strong> is distributed across both "
             "diagnosis groups, while the violin plot reveals the full density shape. Look for "
@@ -534,6 +564,7 @@ and Urban vs Rural Living. The target is <strong>Alzheimer's Diagnosis</strong> 
         ))
         st.plotly_chart(fig_box, use_container_width=True, config=plotly_config())
         if is_d1:
+            show_code("fig = make_subplots(rows=nrows, cols=ncols,\n    subplot_titles=box_feats)\nfor i, feat in enumerate(box_feats):\n    for diag, color in [(0,'#a78bfa'),(1,'#7c3aed')]:\n        fig.add_trace(go.Box(\n            y=df[df['Diagnosis']==diag][feat]))\nst.plotly_chart(fig)", 'Box Plots (Key Features)')
             insight_box(
                 "<strong>FunctionalAssessment and ADL show the clearest separation</strong> between "
                 "diagnosed and non-diagnosed groups. Patients with Alzheimer's have notably lower "
@@ -594,6 +625,7 @@ and Urban vs Rural Living. The target is <strong>Alzheimer's Diagnosis</strong> 
             )
             fig_count.update_layout(**plotly_layout(height=400, yaxis_title="Count", xaxis_title="", showlegend=False))
             st.plotly_chart(fig_count, use_container_width=True, config=plotly_config())
+        show_code("rates = df.groupby(cat_sel)['Diagnosis']\\\n    .mean().reset_index()\nrates['Rate'] = rates['Diagnosis'] * 100\nfig = px.bar(rates, x=cat_sel, y='Rate')\nst.plotly_chart(fig)", 'Categorical Diagnosis Rate')
         insight_box(
             f"The bar chart shows the Alzheimer's diagnosis rate across <strong>{cat_sel}</strong> "
             "categories, alongside sample counts. Relatively uniform rates across categories "
@@ -636,6 +668,7 @@ and Urban vs Rural Living. The target is <strong>Alzheimer's Diagnosis</strong> 
                 margin=dict(l=200, t=50, b=30, r=40),
             ))
             st.plotly_chart(fig_dumbbell, use_container_width=True, config=plotly_config())
+            show_code("symp_df = pd.DataFrame({\n    'Symptom': symptom_feats,\n    'No Alz': [df[df['Dx']==0][f].mean()*100\n               for f in symptom_feats],\n    'Alz': [df[df['Dx']==1][f].mean()*100\n            for f in symptom_feats],\n})\nfig = go.Figure()  # lines + scatter\nst.plotly_chart(fig)", 'Symptom Dumbbell Chart')
             insight_box(
                 "<strong>MemoryComplaints and BehavioralProblems show the largest gap</strong> between "
                 "diagnosed and non-diagnosed groups. The dumbbell chart makes it easy to see which "
@@ -674,6 +707,7 @@ and Urban vs Rural Living. The target is <strong>Alzheimer's Diagnosis</strong> 
             )
             fig_map.update_layout(**plotly_layout(height=500, geo=dict(showframe=False, showcoastlines=True)))
             st.plotly_chart(fig_map, use_container_width=True, config=plotly_config())
+            show_code("stats = df.groupby('Country')['Diagnosis']\\\n    .agg(['mean','count'])\nfig = px.choropleth(stats,\n    locations='ISO', color='AlzRate',\n    color_continuous_scale='RdYlGn_r')\nst.plotly_chart(fig)", 'Country Choropleth Map')
             insight_box(
                 "<strong>Geographic variation in diagnosis rates is visible but modest.</strong> "
                 "The choropleth map shows Alzheimer's prevalence across 20 countries. No single "
@@ -710,6 +744,7 @@ and Urban vs Rural Living. The target is <strong>Alzheimer's Diagnosis</strong> 
         st.plotly_chart(fig_heatmap, use_container_width=True, config=plotly_config())
 
         if is_d1:
+            show_code("corr = df.select_dtypes('number').corr()\nmask = np.triu(np.ones_like(corr, dtype=bool), k=1)\nfig = go.Figure(data=go.Heatmap(\n    z=corr.where(~mask).values,\n    x=corr.columns, y=corr.columns,\n    colorscale='RdBu_r', zmid=0))\nst.plotly_chart(fig)", 'Correlation Heatmap')
             insight_box(
                 "FunctionalAssessment (r=0.365), ADL (r=0.332), and MemoryComplaints (r=0.307) "
                 "show the strongest linear correlations with Diagnosis. Lifestyle factors like BMI, "
@@ -766,6 +801,7 @@ and Decision Tree; <code>scale_pos_weight</code> for XGBoost; stratified splits 
             }),
             use_container_width=True, hide_index=True,
         )
+        show_code("styled = model_comp_df.style.highlight_max(\n    subset=metrics, color='#ede9fe'\n).format(lambda x: f'{x:.4f}')\nst.dataframe(styled, hide_index=True)", 'Model Comparison Table')
         insight_box(
             "<strong>XGBoost achieves the highest F1-macro (0.9456) and AUC-ROC (0.9472)</strong>, "
             "narrowly edging out Random Forest (F1=0.9454, AUC=0.9434). Both tree ensembles "
@@ -797,6 +833,7 @@ and Decision Tree; <code>scale_pos_weight</code> for XGBoost; stratified splits 
             legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1),
         ))
         st.plotly_chart(fig_bar, use_container_width=True, config=plotly_config())
+        show_code("fig = go.Figure()\nfor metric in ['Accuracy','Precision',\n    'Recall','F1-macro','AUC-ROC']:\n    fig.add_trace(go.Bar(\n        name=metric, x=models, y=values))\nfig.update_layout(barmode='group')\nst.plotly_chart(fig)", 'Model Comparison Bar Chart')
         insight_box(
             "The grouped bar chart clearly shows the <strong>performance gap between linear and "
             "non-linear models</strong>. Logistic Regression and MLP cluster around 0.80-0.82 on most "
@@ -823,6 +860,7 @@ and Decision Tree; <code>scale_pos_weight</code> for XGBoost; stratified splits 
     if best_params and "Logistic Regression" in best_params:
         st.markdown("**Hyperparameters:**")
         st.json(best_params["Logistic Regression"])
+    show_code("lr = LogisticRegression(\n    max_iter=1000, random_state=42,\n    class_weight='balanced')\nlr.fit(X_train, y_train)\ny_pred = lr.predict(X_test)\naccuracy = accuracy_score(y_test, y_pred)\nf1 = f1_score(y_test, y_pred, average='macro')", 'Logistic Regression Metrics')
     insight_box(
         "Logistic Regression serves as our <strong>linear baseline</strong>. With "
         "<code>class_weight='balanced'</code> and <code>max_iter=1000</code>, it achieves "
@@ -848,6 +886,7 @@ and Decision Tree; <code>scale_pos_weight</code> for XGBoost; stratified splits 
         st.json(best_params["Decision Tree"])
     st.markdown("**Decision Tree Visualization:**")
     safe_image(os.path.join(PLOTS, "decision_tree.png"))
+    show_code("from sklearn.tree import plot_tree\ndt_grid = GridSearchCV(\n    DecisionTreeClassifier(random_state=42),\n    {'max_depth':[3,5,7,10],\n     'min_samples_leaf':[5,10,20,50]},\n    cv=5, scoring='f1_macro')\nplot_tree(dt_grid.best_estimator_,\n    filled=True, feature_names=features)", 'Decision Tree Visualization')
     insight_box(
         "The Decision Tree was tuned via <strong>5-fold cross-validation</strong> with GridSearchCV "
         "over <code>max_depth=[3,5,7,10]</code> and <code>min_samples_leaf=[5,10,20,50]</code>. "
@@ -874,6 +913,7 @@ and Decision Tree; <code>scale_pos_weight</code> for XGBoost; stratified splits 
         st.json(best_params["Random Forest"])
     st.markdown("**ROC Curve:**")
     safe_image(os.path.join(PLOTS, "rf_roc_curve.png"))
+    show_code("from sklearn.metrics import roc_curve, auc\ny_prob = rf.predict_proba(X_test)[:,1]\nfpr, tpr, _ = roc_curve(y_test, y_prob)\nplt.plot(fpr, tpr,\n    label=f'RF (AUC={auc(fpr,tpr):.4f})')", 'Random Forest ROC Curve')
     insight_box(
         "Random Forest was tuned over <code>n_estimators=[50,100,200]</code> and "
         "<code>max_depth=[3,5,8]</code> with <code>class_weight='balanced'</code>. "
@@ -900,6 +940,7 @@ and Decision Tree; <code>scale_pos_weight</code> for XGBoost; stratified splits 
         st.json(best_params["XGBoost"])
     st.markdown("**All Models ROC Curves:**")
     safe_image(os.path.join(PLOTS, "all_roc_curves.png"))
+    show_code("for name, model in models.items():\n    y_prob = model.predict_proba(X_test)[:,1]\n    fpr, tpr, _ = roc_curve(y_test, y_prob)\n    plt.plot(fpr, tpr,\n        label=f'{name} (AUC={auc(fpr,tpr):.4f})')", 'All Models ROC Curves')
     insight_box(
         "XGBoost was tuned over <strong>three hyperparameters</strong>: "
         "<code>n_estimators=[50,100,200]</code>, <code>max_depth=[3,4,5,6]</code>, and "
@@ -929,6 +970,7 @@ and Decision Tree; <code>scale_pos_weight</code> for XGBoost; stratified splits 
             st.json(mlp_p)
     st.markdown("**Training History (Loss & Accuracy):**")
     safe_image(os.path.join(PLOTS, "mlp_training_history.png"))
+    show_code("# Keras Sequential MLP\nmodel = keras.Sequential([\n    layers.Dense(256, activation='relu'),\n    layers.Dropout(0.3),\n    layers.Dense(256, activation='relu'),\n    layers.Dropout(0.3),\n    layers.Dense(1, activation='sigmoid')])\nmodel.compile(optimizer='adam',\n    loss='binary_crossentropy')\nhistory = model.fit(X, y, epochs=50)", 'MLP Training History')
     insight_box(
         "The MLP has two hidden layers of 256 units each with ReLU activation, dropout "
         "regularization (0.3), and a sigmoid output layer for binary classification. It was "
@@ -944,6 +986,7 @@ and Decision Tree; <code>scale_pos_weight</code> for XGBoost; stratified splits 
         st.markdown("### Bonus: MLP Hyperparameter Tuning Results")
         safe_image(os.path.join(PLOTS, "mlp_tuning_results.png"))
         st.dataframe(mlp_tuning_df.head(10), use_container_width=True, hide_index=True)
+        show_code("# Grid search over:\n#   hidden_units: [64, 128, 256]\n#   learning_rate: [0.001, 0.01]\n#   dropout_rate: [0.2, 0.3, 0.5]\ntuning_df = pd.read_csv(\n    'plots/mlp_tuning_results.csv')\nst.dataframe(tuning_df.head(10))", 'MLP Tuning Results')
         insight_box(
             "<strong>Bonus (1 pt):</strong> We performed grid search over hidden layer sizes "
             "[64, 128, 256], learning rates [0.001, 0.01], and dropout rates [0.2, 0.3, 0.5]. "
@@ -1004,6 +1047,7 @@ provide consistent, locally accurate feature attributions for every prediction.
     # --- SHAP Summary / Beeswarm Plot ---
     st.markdown("### SHAP Summary (Beeswarm) Plot")
     safe_image(os.path.join(PLOTS, "shap_beeswarm.png"))
+    show_code('import shap\nexplainer = shap.TreeExplainer(xgb_model)\nshap_values = explainer.shap_values(X_test)\nshap.summary_plot(shap_values, X_test,\n    feature_names=feature_names)', 'SHAP Beeswarm Plot')
     insight_box(
         "<strong>The beeswarm plot shows every patient as a dot for each feature.</strong> "
         "Color indicates the feature value (red=high, blue=low), and horizontal position "
@@ -1036,6 +1080,7 @@ provide consistent, locally accurate feature attributions for every prediction.
     else:
         safe_image(os.path.join(PLOTS, "shap_bar.png"))
 
+    show_code("top = shap_imp_df.head(10)\nfig = go.Figure(go.Bar(\n    x=top['Mean_Abs_SHAP'][::-1],\n    y=top['Feature'][::-1],\n    orientation='h',\n    marker_color='#7c3aed'))\nst.plotly_chart(fig)", 'SHAP Feature Importance Bar')
     insight_box(
         "<strong>FunctionalAssessment (mean |SHAP|=1.33) is the single most important feature</strong>, "
         "followed by ADL (1.10), MemoryComplaints (0.83), and MMSE (0.82). These top four features "
@@ -1052,6 +1097,7 @@ provide consistent, locally accurate feature attributions for every prediction.
     safe_image(os.path.join(PLOTS, "shap_waterfall.png"))
     if shap_meta:
         prob = shap_meta.get("high_risk_patient_prob", 0.97)
+        show_code('high_risk = np.argmax(\n    xgb.predict_proba(X_test)[:,1])\nexp = shap.Explanation(\n    values=shap_values[high_risk],\n    base_values=explainer.expected_value,\n    feature_names=feature_names)\nshap.plots.waterfall(exp, max_display=15)', 'SHAP Waterfall Plot')
         insight_box(
             f"<strong>This waterfall plot explains a single high-risk prediction</strong> "
             f"(predicted probability: {prob:.1%}). Starting from the base value (population average), "
