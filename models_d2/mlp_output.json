@@ -1,0 +1,15 @@
+{
+  "metrics": {
+    "accuracy": 0.7128,
+    "precision": 0.7165,
+    "recall": 0.7228,
+    "f1": 0.7115,
+    "auc": 0.7926
+  },
+  "best_config": {
+    "hidden": 64,
+    "lr": 0.001,
+    "dropout": 0.2
+  },
+  "stopped_epoch": 24
+}

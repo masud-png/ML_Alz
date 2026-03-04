@@ -21,6 +21,8 @@ warnings.filterwarnings("ignore")
 BASE = os.path.dirname(os.path.abspath(__file__))
 MODELS = os.path.join(BASE, "models")
 PLOTS = os.path.join(BASE, "plots")
+MODELS_D2 = os.path.join(BASE, "models_d2")
+PLOTS_D2 = os.path.join(BASE, "plots_d2")
 
 # ── CSS ────────────────────────────────────────────────────────────────────────
 st.markdown("""
@@ -33,17 +35,18 @@ st.markdown("""
     --shadow-sm: 0 1px 2px rgba(0,0,0,0.03); --shadow-md: 0 4px 12px rgba(0,0,0,0.05);
     --radius: 12px;
 }
-html, body, [class*="st-"] { font-family: 'Inter', -apple-system, sans-serif !important; }
+html, body, p, h1, h2, h3, h4, h5, h6, label, input, button, select, textarea,
+.stMarkdown, .stText, .stMetric, .stDataFrame, .stTabs, [data-testid="stExpander"] summary span[data-testid="stMarkdownContainer"] { font-family: 'Inter', -apple-system, sans-serif !important; }
 .stApp { background: var(--bg) !important; }
 header[data-testid="stHeader"] { background: transparent !important; }
 .stDeployButton, #MainMenu, footer, div[data-testid="stDecoration"] { display: none !important; visibility: hidden; }
 button[title="View fullscreen"] { display: none !important; }
-.hero { background: #1a1a1a; border-radius: 12px; padding: 2.5rem; margin-bottom: 1.5rem; position: relative; overflow: hidden; border: 1px solid #374151; }
+.hero { background: #1a1a1a; border-radius: 12px; padding: 2.5rem; margin-bottom: 1rem; position: relative; overflow: hidden; border: 1px solid #374151; }
 .hero::before { content: ''; position: absolute; top: -50%; right: -20%; width: 400px; height: 400px; background: radial-gradient(circle, rgba(124,58,237,0.12) 0%, transparent 70%); border-radius: 50%; }
 .hero h1 { color: white; font-size: 2.2rem; font-weight: 800; margin: 0 0 0.5rem 0; letter-spacing: -0.02em; position: relative; z-index: 1; }
 .hero p { color: rgba(255,255,255,0.85); font-size: 1.05rem; font-weight: 400; margin: 0; max-width: 650px; line-height: 1.6; position: relative; z-index: 1; }
 .hero-badge { display: inline-flex; align-items: center; gap: 6px; background: rgba(124,58,237,0.2); border: 1px solid rgba(124,58,237,0.3); border-radius: 100px; padding: 6px 16px; color: #c4b5fd; font-size: 0.72rem; font-weight: 600; margin-bottom: 1rem; text-transform: uppercase; letter-spacing: 0.05em; position: relative; z-index: 1; }
-.section-header { display: flex; align-items: center; gap: 12px; margin: 1.5rem 0 1rem 0; padding-bottom: 0.75rem; border-bottom: 1px solid var(--border); }
+.section-header { display: flex; align-items: center; gap: 12px; margin: 1.75rem 0 0.75rem 0; padding-bottom: 0.6rem; border-bottom: 1px solid var(--border); }
 .section-icon { width: 36px; height: 36px; background: var(--accent-light); border-radius: 8px; display: flex; align-items: center; justify-content: center; color: var(--accent); flex-shrink: 0; border: 1px solid #ede9fe; }
 .section-title { font-size: 1.4rem; font-weight: 700; color: var(--text-primary); margin: 0; }
 .section-sub { font-size: 0.85rem; color: var(--text-secondary); margin: 0; }
@@ -69,16 +72,21 @@ button[title="View fullscreen"] { display: none !important; }
 .model-metric-row:last-child { border-bottom: none; }
 .mmr-label { font-size: 0.76rem; color: var(--text-muted); font-weight: 500; }
 .mmr-val { font-size: 0.82rem; font-weight: 700; color: var(--text-primary); }
-.divider { height: 1px; background: linear-gradient(90deg, transparent, var(--border), transparent); margin: 1.25rem 0; }
+.divider { height: 1px; background: linear-gradient(90deg, transparent, var(--border), transparent); margin: 1rem 0; }
 .app-footer { text-align: center; padding: 2rem 0 1rem 0; color: var(--text-muted); font-size: 0.78rem; border-top: 1px solid var(--border); margin-top: 3rem; }
-.insight-box { background: #faf5ff; border-left: 4px solid #7c3aed; border-radius: 0 8px 8px 0; padding: 0.75rem 1.25rem; margin: 1rem 0; }
+.insight-box { background: #faf5ff; border-left: 4px solid #7c3aed; border-radius: 0 8px 8px 0; padding: 0.75rem 1.25rem; margin: 0.75rem 0; }
 .insight-box p { margin: 0; font-size: 0.88rem; color: #374151; line-height: 1.6; }
 .insight-box strong { color: #1a1a1a; }
-.narrative { font-size: 0.95rem; color: var(--text-secondary); line-height: 1.7; max-width: 800px; margin-bottom: 1.5rem; }
+.narrative { font-size: 0.95rem; color: var(--text-secondary); line-height: 1.7; margin-bottom: 1rem; }
 .narrative strong { color: var(--text-primary); }
 .stTabs [data-baseweb="tab-list"] { gap: 8px; background: #f9fafb; padding: 4px; border-radius: 12px; border: 1px solid var(--border); }
 .stTabs [data-baseweb="tab"] { border-radius: 8px; padding: 8px 20px; font-weight: 600; font-size: 0.88rem; color: var(--text-muted); }
 .stTabs [aria-selected="true"] { background: white !important; color: var(--accent) !important; box-shadow: var(--shadow-sm); }
+/* st.pills styling */
+div[data-testid="stPills"] button {
+    font-weight: 600 !important; font-size: 0.82rem !important;
+    border-radius: 8px !important;
+}
 </style>
 """, unsafe_allow_html=True)
 
@@ -94,8 +102,17 @@ ICONS = {
     "findings": '<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>',
 }
 
-def svg_icon(name):
-    return f'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">{ICONS.get(name, "")}</svg>'
+def svg_icon(name, size=20):
+    return f'<svg width="{size}" height="{size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">{ICONS.get(name, "")}</svg>'
+
+# Small metric-card icons (inline SVG strings)
+IC_ROWS    = svg_icon("data", 22)
+IC_FEAT    = svg_icon("approach", 22)
+IC_TARGET  = svg_icon("predict", 22)
+IC_BALANCE = svg_icon("chart", 22)
+IC_TROPHY  = svg_icon("findings", 22)
+IC_TREND   = svg_icon("chart", 22)
+IC_BRAIN   = svg_icon("brain", 22)
 
 def section_header(icon_name, title, subtitle=""):
     sub_html = f'<p class="section-sub">{subtitle}</p>' if subtitle else ""
@@ -117,6 +134,14 @@ def insight_box(text):
 def divider():
     st.markdown('<div class="divider"></div>', unsafe_allow_html=True)
 
+_DS_OPTIONS = ["Dataset 1 — Clinical (2,149)", "Dataset 2 — Prediction (74,283)"]
+
+def dataset_switcher(key):
+    """Render a native pills dataset picker. Returns True if D1 selected."""
+    choice = st.pills("Dataset", _DS_OPTIONS, default=_DS_OPTIONS[0],
+                       key=key, label_visibility="collapsed")
+    return choice is None or "Dataset 1" in str(choice)
+
 def safe_image(path, caption=None):
     if os.path.exists(path):
         st.image(path, caption=caption, use_container_width=True)
@@ -130,9 +155,8 @@ def plotly_layout(**kwargs):
     return defaults
 
 def show_code(code, label="View Python Code"):
-    """Show the code directly when the toggle is on."""
-    if st.session_state.get("show_code", False):
-        st.caption(f"\U0001f4bb {label}")
+    """Always show the code snippet in a collapsed expander."""
+    with st.expander(f"Code: {label}", expanded=False):
         st.code(code.strip(), language="python")
 
 # ── Data Loading ───────────────────────────────────────────────────────────────
@@ -178,32 +202,41 @@ MODEL_FILES = {
     "MLP Neural Network":  "mlp_model.joblib",
 }
 
+# ── Dataset 2 artifacts ──
+all_metrics_d2    = load_json(os.path.join(MODELS_D2, "all_metrics.json"))
+best_params_d2    = load_json(os.path.join(MODELS_D2, "best_params.json"))
+train_defaults_d2 = load_json(os.path.join(MODELS_D2, "train_defaults.json"))
+data_info_d2      = load_json(os.path.join(MODELS_D2, "data_info.json"))
+shap_meta_d2      = load_json(os.path.join(MODELS_D2, "shap_meta.json"))
+model_comp_df_d2  = load_csv(os.path.join(PLOTS_D2, "model_comparison_f1.png").replace("_f1.png", ".csv"))  # reuse pattern
+# Build D2 model_comp_df from all_metrics_d2 if CSV doesn't exist
+if model_comp_df_d2 is None and all_metrics_d2:
+    model_comp_df_d2 = pd.DataFrame(all_metrics_d2)
+
+@st.cache_resource
+def load_model_d2(name):
+    p = os.path.join(MODELS_D2, name)
+    if os.path.exists(p): return joblib.load(p)
+    return None
+
 # ==============================================================================
 # HERO
 # ==============================================================================
 st.markdown("""
 <div class="hero">
-<div class="hero-badge">MSIS 522 \u2014 Machine Learning Research</div>
+<div class="hero-badge">MSIS 522 \u2014 Machine Learning</div>
 <h1>Alzheimer\u2019s Disease Classification</h1>
-<p>A comprehensive ML pipeline comparing five classifiers on clinical patient data
-with full explainability via SHAP analysis and interactive risk prediction.</p>
+<p>Dual-dataset ML pipeline comparing five classifiers on clinical and demographic
+data, with SHAP explainability and interactive risk prediction.</p>
 </div>
 """, unsafe_allow_html=True)
 
-# ==============================================================================
-# TABS + Expose Code toggle on the same row
-# ==============================================================================
-_tab_row_left, _tab_row_right = st.columns([6, 1])
-with _tab_row_right:
-    st.markdown("<div style='height:0.5rem'></div>", unsafe_allow_html=True)
-    SHOW_CODE = st.toggle("Expose code", value=False, key="show_code")
-with _tab_row_left:
-    tab1, tab2, tab3, tab4 = st.tabs([
-        "Executive Summary",
-        "Descriptive Analytics",
-        "Model Performance",
-        "Explainability & Interactive Prediction",
-    ])
+tab1, tab2, tab3, tab4 = st.tabs([
+    "Executive Summary",
+    "Descriptive Analytics",
+    "Model Performance",
+    "Explainability & Prediction",
+])
 
 # ==============================================================================
 # TAB 1 — EXECUTIVE SUMMARY  (4 pts)
@@ -223,25 +256,46 @@ routinely collected patient data into an actionable screening tool.
 """, unsafe_allow_html=True)
 
     # ── At a Glance metrics ──
-    section_header("data", "Dataset at a Glance")
+    section_header("data", "Datasets at a Glance")
+    st.markdown("**Dataset 1 — Clinical (Primary)**")
     d1 = dataset_info["dataset1"] if dataset_info else {}
     c1, c2, c3, c4 = st.columns(4)
     with c1:
-        st.markdown(metric_card("#faf5ff", "#7c3aed", "\U0001f4ca", "TOTAL SAMPLES",
-                    f'{d1.get("rows", 2149):,}', "Primary clinical dataset",
+        st.markdown(metric_card("#faf5ff", "#7c3aed", IC_ROWS, "TOTAL SAMPLES",
+                    f'{d1.get("rows", 2149):,}', "Clinical patient records",
                     bar_pct=100), unsafe_allow_html=True)
     with c2:
-        st.markdown(metric_card("#f0fdf4", "#16a34a", "\U0001f9ec", "FEATURES",
-                    str(d1.get("features", 32)), f'{d1.get("numerical_features",32)} numerical, {d1.get("categorical_features",0)} categorical'),
+        st.markdown(metric_card("#f0fdf4", "#16a34a", IC_FEAT, "FEATURES",
+                    str(d1.get("features", 32)), f'{d1.get("numerical_features", 32)} num, {d1.get("categorical_features", 0)} cat'),
                     unsafe_allow_html=True)
     with c3:
-        st.markdown(metric_card("#eff6ff", "#2563eb", "\U0001f3af", "TARGET",
+        st.markdown(metric_card("#eff6ff", "#2563eb", IC_TARGET, "TARGET",
                     "Binary", "Diagnosis (0=No, 1=Yes)"), unsafe_allow_html=True)
     with c4:
         pos_rate = d1.get("class_1", 760) / d1.get("rows", 2149) * 100 if d1 else 35.4
-        st.markdown(metric_card("#fefce8", "#ca8a04", "\u2696\ufe0f", "POSITIVE RATE",
-                    f"{pos_rate:.1f}%", f'{d1.get("class_1",760)} positive / {d1.get("class_0",1389)} negative',
+        st.markdown(metric_card("#fefce8", "#ca8a04", IC_BALANCE, "POSITIVE RATE",
+                    f"{pos_rate:.1f}%", f'{d1.get("class_1",760):,} pos / {d1.get("class_0",1389):,} neg',
                     bar_pct=pos_rate, bar_color="#ca8a04"), unsafe_allow_html=True)
+
+    st.markdown("**Dataset 2 — Prediction (Cross-Comparison)**")
+    d2 = dataset_info["dataset2"] if dataset_info else {}
+    c5, c6, c7, c8 = st.columns(4)
+    with c5:
+        st.markdown(metric_card("#eff6ff", "#2563eb", IC_ROWS, "TOTAL SAMPLES",
+                    f'{d2.get("rows", 74283):,}', "Demographic & lifestyle records",
+                    bar_pct=100, bar_color="#2563eb"), unsafe_allow_html=True)
+    with c6:
+        st.markdown(metric_card("#f0fdf4", "#16a34a", IC_FEAT, "FEATURES",
+                    str(d2.get("features", 24)), f'{d2.get("numerical_features", 4)} num, {d2.get("categorical_features", 20)} cat'),
+                    unsafe_allow_html=True)
+    with c7:
+        st.markdown(metric_card("#eff6ff", "#2563eb", IC_TARGET, "TARGET",
+                    "Binary", "Diagnosis (No/Yes)"), unsafe_allow_html=True)
+    with c8:
+        pos_rate_d2 = d2.get("class_1", 30713) / d2.get("rows", 74283) * 100 if d2 else 41.3
+        st.markdown(metric_card("#fefce8", "#ca8a04", IC_BALANCE, "POSITIVE RATE",
+                    f"{pos_rate_d2:.1f}%", f'{d2.get("class_1",30713):,} pos / {d2.get("class_0",43570):,} neg',
+                    bar_pct=pos_rate_d2, bar_color="#ca8a04"), unsafe_allow_html=True)
 
     # ── Why this matters ──
     section_header("brain", "Why This Matters")
@@ -267,23 +321,27 @@ procedures for low-risk individuals.
     section_header("approach", "Our Approach")
     st.markdown("""
 <div class="narrative">
-We followed a five-step data science workflow:
+We ran the <strong>complete data science workflow on two datasets</strong> to test whether our
+models generalize and to understand how feature quality affects performance:
 <br><br>
 <strong>Step 1 — Exploratory Data Analysis:</strong> Visualized distributions, correlations, and
-feature-target relationships across 32 clinical features.
+feature-target relationships for both datasets (32 clinical features in D1; 24
+demographic/lifestyle features in D2).
 <br><br>
-<strong>Step 2 — Data Preparation:</strong> 70/30 stratified train/test split, StandardScaler normalization,
-and class-weight balancing to handle the 35%/65% imbalance.
+<strong>Step 2 — Data Preparation:</strong> 70/30 stratified splits on both datasets.
+D1 required StandardScaler + OneHotEncoder (1 categorical feature). D2 required a
+4-branch ColumnTransformer (numerical, binary, ordinal, and nominal encoders for 20
+categorical features), producing 51 processed features.
 <br><br>
-<strong>Step 3 — Model Training:</strong> Built and tuned five classifiers — Logistic Regression (baseline),
-Decision Tree, Random Forest, XGBoost, and an MLP Neural Network — using 5-fold
-cross-validation with GridSearchCV.
+<strong>Step 3 — Model Training:</strong> Built and tuned the same five classifiers on both
+datasets — Logistic Regression, Decision Tree, Random Forest, XGBoost, and a Keras MLP
+— using 5-fold cross-validation with GridSearchCV.
 <br><br>
 <strong>Step 4 — Evaluation:</strong> Compared all models on Accuracy, Precision, Recall, F1-macro,
-and AUC-ROC on the held-out test set.
+and AUC-ROC. Cross-dataset comparison reveals how feature quality bounds performance.
 <br><br>
-<strong>Step 5 — Explainability:</strong> Applied SHAP analysis to the best tree-based model (XGBoost)
-to identify the most influential features and explain individual predictions.
+<strong>Step 5 — Explainability:</strong> Applied SHAP analysis to XGBoost on both datasets,
+revealing dramatically different feature importance profiles.
 </div>
 """, unsafe_allow_html=True)
 
@@ -294,27 +352,35 @@ to identify the most influential features and explain individual predictions.
         best_row = metrics_df.loc[metrics_df["F1-macro"].idxmax()]
         kc1, kc2, kc3 = st.columns(3)
         with kc1:
-            st.markdown(metric_card("#f0fdf4", "#16a34a", "\U0001f3c6", "BEST MODEL",
+            st.markdown(metric_card("#f0fdf4", "#16a34a", IC_TROPHY, "BEST MODEL",
                         best_row["Model"], f'F1-macro: {best_row["F1-macro"]:.4f}',
                         bar_pct=best_row["F1-macro"]*100, bar_color="#16a34a"), unsafe_allow_html=True)
         with kc2:
-            st.markdown(metric_card("#eff6ff", "#2563eb", "\U0001f4c8", "BEST AUC-ROC",
+            st.markdown(metric_card("#eff6ff", "#2563eb", IC_TREND, "BEST AUC-ROC",
                         f'{best_row["AUC-ROC"]:.4f}', "Area under ROC curve",
                         bar_pct=best_row["AUC-ROC"]*100, bar_color="#2563eb"), unsafe_allow_html=True)
         with kc3:
             top_feat = shap_meta.get("top_features", ["FunctionalAssessment"])[0] if shap_meta else "FunctionalAssessment"
-            st.markdown(metric_card("#faf5ff", "#7c3aed", "\U0001f9e0", "TOP SHAP FEATURE",
+            st.markdown(metric_card("#faf5ff", "#7c3aed", IC_BRAIN, "TOP SHAP FEATURE",
                         top_feat, "Strongest predictor of diagnosis"), unsafe_allow_html=True)
 
     st.markdown("""
 <div class="narrative">
-<strong>XGBoost</strong> and <strong>Random Forest</strong> emerged as the top-performing models, both achieving
-~95% accuracy and F1-macro scores above 0.94. The Logistic Regression baseline achieved
-82% accuracy, confirming that non-linear models capture important interaction effects in this
-clinical data. SHAP analysis revealed that <strong>FunctionalAssessment</strong>, <strong>ADL</strong> (Activities of
-Daily Living), <strong>MemoryComplaints</strong>, and <strong>MMSE</strong> (Mini-Mental State Exam) are the four
-most influential predictors — all clinically meaningful features that support the model's
-validity and trustworthiness.
+<strong>Dataset 1 (Clinical):</strong> XGBoost and Random Forest both achieved ~95% accuracy and
+F1-macro above 0.94. SHAP analysis revealed that <strong>FunctionalAssessment</strong>,
+<strong>ADL</strong>, <strong>MemoryComplaints</strong>, and <strong>MMSE</strong> are the top predictors — all
+clinically validated indicators that support the model's trustworthiness.
+<br><br>
+<strong>Dataset 2 (Prediction):</strong> All five models clustered tightly at ~72% accuracy and
+~0.80 AUC-ROC — a 23-point F1 drop from Dataset 1. SHAP showed that <strong>Age alone</strong>
+accounts for ~60% of the model's decision, with Genetic Risk Factor and Family History
+as distant second and third. All other features contributed near-zero signal.
+<br><br>
+<strong>The cross-dataset comparison</strong> is the key insight: model performance is bounded by
+<strong>feature quality, not model complexity</strong>. Dataset 1's purpose-built clinical
+assessments enable excellent predictions; Dataset 2's demographic features do not.
+This has direct implications for healthcare AI — investing in better data collection
+(cognitive tests, biomarkers) matters more than choosing between XGBoost and Random Forest.
 </div>
 """, unsafe_allow_html=True)
 
@@ -339,9 +405,7 @@ with tab2:
                    "Deep exploration of both datasets before modeling")
 
     # ── Dataset selector ──
-    ds_choice = st.radio("Select Dataset", ["Dataset 1: Clinical (2,149 rows)", "Dataset 2: Prediction (74,283 rows)"],
-                         horizontal=True, key="ds_tab2")
-    is_d1 = "Dataset 1" in ds_choice
+    is_d1 = dataset_switcher("ds_tab2")
     active_df = df1.copy() if is_d1 else df2.copy()
 
     # Clean columns for analysis
@@ -676,7 +740,8 @@ and Urban vs Rural Living. The target is <strong>Alzheimer's Diagnosis</strong> 
                 "Germany": "DEU", "India": "IND", "Indonesia": "IDN", "Italy": "ITA",
                 "Japan": "JPN", "Mexico": "MEX", "Nigeria": "NGA", "South Africa": "ZAF",
                 "South Korea": "KOR", "Spain": "ESP", "Sweden": "SWE", "UK": "GBR",
-                "United Kingdom": "GBR", "United States": "USA", "US": "USA",
+                "United Kingdom": "GBR", "United States": "USA", "US": "USA", "USA": "USA",
+                "Norway": "NOR", "Saudi Arabia": "SAU",
                 "Russia": "RUS", "Turkey": "TUR", "Thailand": "THA",
             }
             country_stats["ISO"] = country_stats["Country"].map(iso_map)
@@ -752,9 +817,19 @@ with tab3:
     section_header("model", "Model Performance",
                    "Comparison of all five classifiers on the held-out test set")
 
+    # ── Dataset selector ──
+    t3_is_d1 = dataset_switcher("ds_tab3")
+    t3_metrics   = all_metrics    if t3_is_d1 else all_metrics_d2
+    t3_params    = best_params    if t3_is_d1 else best_params_d2
+    t3_comp_df   = model_comp_df  if t3_is_d1 else model_comp_df_d2
+    t3_plots     = PLOTS          if t3_is_d1 else PLOTS_D2
+
+    divider()
+
     # ── Data Preparation Summary ──
     section_header("data", "Data Preparation")
-    st.markdown("""
+    if t3_is_d1:
+        st.markdown("""
 <div class="narrative">
 <strong>Train/Test Split:</strong> 70/30 stratified split with <code>random_state=42</code>
 (1,504 training / 645 test samples). Stratification ensures both sets preserve the
@@ -769,13 +844,30 @@ prevent data leakage.
 and Decision Tree; <code>scale_pos_weight</code> for XGBoost; stratified splits for all models.
 </div>
 """, unsafe_allow_html=True)
+    else:
+        st.markdown("""
+<div class="narrative">
+<strong>Train/Test Split:</strong> 70/30 stratified split with <code>random_state=42</code>
+(51,998 training / 22,285 test samples). Stratification preserves the class distribution
+(~41% positive — more balanced than Dataset 1).
+<br><br>
+<strong>Preprocessing:</strong> Dataset 2 is heavily categorical (20 of 24 features). We applied a
+<code>ColumnTransformer</code> with four branches: <code>StandardScaler</code> for 4 numerical features,
+<code>OrdinalEncoder</code> for 7 binary and 8 ordinal features (with explicit category ordering
+like Low &lt; Medium &lt; High), and <code>OneHotEncoder</code> for 5 nominal features (Country, Smoking
+Status, etc.). This produced 51 processed features.
+<br><br>
+<strong>Class Imbalance Handling:</strong> Same strategy as Dataset 1 — <code>class_weight='balanced'</code>
+and <code>scale_pos_weight</code>. The imbalance is milder here (58.7% / 41.3% vs 65% / 35%).
+</div>
+""", unsafe_allow_html=True)
 
     divider()
 
     # ── Model Comparison Table ──
     section_header("chart", "Model Comparison Summary")
-    if model_comp_df is not None:
-        styled_df = model_comp_df.copy()
+    if t3_comp_df is not None:
+        styled_df = t3_comp_df.copy()
         st.dataframe(
             styled_df.style.highlight_max(
                 subset=["Accuracy", "Precision", "Recall", "F1-macro", "AUC-ROC"],
@@ -787,226 +879,236 @@ and Decision Tree; <code>scale_pos_weight</code> for XGBoost; stratified splits 
             use_container_width=True, hide_index=True,
         )
         show_code("styled = model_comp_df.style.highlight_max(\n    subset=metrics, color='#ede9fe'\n).format(lambda x: f'{x:.4f}')\nst.dataframe(styled, hide_index=True)", 'Model Comparison Table')
-        insight_box(
-            "<strong>XGBoost achieves the highest F1-macro (0.9456) and AUC-ROC (0.9472)</strong>, "
-            "narrowly edging out Random Forest (F1=0.9454, AUC=0.9434). Both tree ensembles "
-            "dramatically outperform the Logistic Regression baseline (F1=0.8114), confirming that "
-            "non-linear models capture important interaction effects in this clinical data. The MLP "
-            "Neural Network (F1=0.8017) underperforms the tree models, likely due to the relatively "
-            "small dataset size (2,149 samples) which limits deep learning effectiveness."
-        )
+        if t3_is_d1:
+            insight_box(
+                "<strong>XGBoost achieves the highest F1-macro (0.9456) and AUC-ROC (0.9472)</strong>, "
+                "narrowly edging out Random Forest (F1=0.9454, AUC=0.9434). Both tree ensembles "
+                "dramatically outperform the Logistic Regression baseline (F1=0.8114), confirming that "
+                "non-linear models capture important interaction effects in this clinical data. The MLP "
+                "Neural Network (F1=0.8244) underperforms the tree models, likely due to the relatively "
+                "small dataset size (2,149 samples) which limits deep learning effectiveness."
+            )
+        else:
+            insight_box(
+                "<strong>All five models cluster tightly between 0.71–0.72 F1-macro</strong> — a stark "
+                "contrast to Dataset 1 where performance ranged from 0.81 to 0.95. Decision Tree, "
+                "Random Forest, and XGBoost are essentially tied (~0.72), while Logistic Regression "
+                "and MLP sit just below (~0.71). This narrow spread tells us that <strong>model choice "
+                "matters far less than feature quality</strong> — Age alone accounts for ~68% of the "
+                "signal in this dataset."
+            )
 
     divider()
 
     # ── Bar Chart Comparison ──
     section_header("chart", "Metric Comparison (Bar Chart)")
-    if model_comp_df is not None:
+    if t3_comp_df is not None:
         metrics_to_plot = ["Accuracy", "Precision", "Recall", "F1-macro", "AUC-ROC"]
         fig_bar = go.Figure()
         colors = ["#a78bfa", "#7c3aed", "#6d28d9", "#5b21b6", "#4c1d95"]
         for i, metric in enumerate(metrics_to_plot):
             fig_bar.add_trace(go.Bar(
-                name=metric, x=model_comp_df["Model"], y=model_comp_df[metric],
-                marker_color=colors[i], text=model_comp_df[metric].round(3),
+                name=metric, x=t3_comp_df["Model"], y=t3_comp_df[metric],
+                marker_color=colors[i], text=t3_comp_df[metric].round(3),
                 textposition="outside", textfont_size=10,
             ))
+        y_lo = 0.55 if not t3_is_d1 else 0.7
         fig_bar.update_layout(**plotly_layout(
-            title="All Metrics by Model",
+            title=f"All Metrics by Model — {'Dataset 1' if t3_is_d1 else 'Dataset 2'}",
             barmode="group", height=500,
-            yaxis=dict(range=[0.7, 1.02], title="Score"),
+            yaxis=dict(range=[y_lo, 1.02], title="Score"),
             xaxis=dict(title=""),
             legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1),
         ))
         st.plotly_chart(fig_bar, use_container_width=True, config=plotly_config())
         show_code("fig = go.Figure()\nfor metric in ['Accuracy','Precision',\n    'Recall','F1-macro','AUC-ROC']:\n    fig.add_trace(go.Bar(\n        name=metric, x=models, y=values))\nfig.update_layout(barmode='group')\nst.plotly_chart(fig)", 'Model Comparison Bar Chart')
-        insight_box(
-            "The grouped bar chart clearly shows the <strong>performance gap between linear and "
-            "non-linear models</strong>. Logistic Regression and MLP cluster around 0.80-0.82 on most "
-            "metrics, while Decision Tree, Random Forest, and XGBoost all exceed 0.93. This visual "
-            "makes it easy to identify XGBoost as the overall winner across all five metrics."
-        )
+        if t3_is_d1:
+            insight_box(
+                "The grouped bar chart clearly shows the <strong>performance gap between linear and "
+                "non-linear models</strong>. Logistic Regression and MLP cluster around 0.80-0.82 on most "
+                "metrics, while Decision Tree, Random Forest, and XGBoost all exceed 0.93. This visual "
+                "makes it easy to identify XGBoost as the overall winner across all five metrics."
+            )
+        else:
+            insight_box(
+                "Unlike Dataset 1, there is <strong>no clear performance gap</strong> between model "
+                "families. All five models are compressed into a narrow 0.71–0.73 band. This visual "
+                "flatness is itself informative: when the underlying signal is weak and dominated by "
+                "a single feature (Age), even sophisticated ensemble methods cannot extract much more "
+                "than a simple logistic regression."
+            )
 
     divider()
 
     # ── Individual Model Cards ──
     section_header("model", "Individual Model Details")
 
+    # Helper to show a model card
+    def _model_card(name, t3_m, t3_p):
+        if t3_m:
+            c1, c2, c3, c4, c5 = st.columns(5)
+            c1.metric("Accuracy",  f'{t3_m["Accuracy"]:.4f}')
+            c2.metric("Precision", f'{t3_m["Precision"]:.4f}')
+            c3.metric("Recall",    f'{t3_m["Recall"]:.4f}')
+            c4.metric("F1-macro",  f'{t3_m["F1-macro"]:.4f}')
+            c5.metric("AUC-ROC",   f'{t3_m["AUC-ROC"]:.4f}')
+        if t3_p and name in t3_p:
+            st.markdown("**Best Hyperparameters (5-fold CV, GridSearchCV):**")
+            st.json(t3_p[name])
+
     # --- 2.2 Logistic Regression ---
     st.markdown("### 2.2 Logistic Regression (Baseline)")
-    if all_metrics:
-        lr_m = next((m for m in all_metrics if m["Model"] == "Logistic Regression"), None)
-        if lr_m:
-            lc1, lc2, lc3, lc4, lc5 = st.columns(5)
-            lc1.metric("Accuracy", f'{lr_m["Accuracy"]:.4f}')
-            lc2.metric("Precision", f'{lr_m["Precision"]:.4f}')
-            lc3.metric("Recall", f'{lr_m["Recall"]:.4f}')
-            lc4.metric("F1-macro", f'{lr_m["F1-macro"]:.4f}')
-            lc5.metric("AUC-ROC", f'{lr_m["AUC-ROC"]:.4f}')
-    if best_params and "Logistic Regression" in best_params:
-        st.markdown("**Hyperparameters:**")
-        st.json(best_params["Logistic Regression"])
-    show_code("lr = LogisticRegression(\n    max_iter=1000, random_state=42,\n    class_weight='balanced')\nlr.fit(X_train, y_train)\ny_pred = lr.predict(X_test)\naccuracy = accuracy_score(y_test, y_pred)\nf1 = f1_score(y_test, y_pred, average='macro')", 'Logistic Regression Metrics')
-    insight_box(
-        "Logistic Regression serves as our <strong>linear baseline</strong>. With "
-        "<code>class_weight='balanced'</code> and <code>max_iter=1000</code>, it achieves "
-        "82% accuracy and an AUC-ROC of 0.896. While respectable, the F1-macro of 0.811 "
-        "indicates room for improvement, especially on precision for the minority class."
-    )
+    lr_m = next((m for m in t3_metrics if m["Model"] == "Logistic Regression"), None) if t3_metrics else None
+    _model_card("Logistic Regression", lr_m, t3_params)
+    show_code("lr = LogisticRegression(max_iter=1000, random_state=42,\n                           class_weight='balanced')\nlr.fit(X_train_processed, y_train)\ny_pred = lr.predict(X_test_processed)\nf1 = f1_score(y_test, y_pred, average='macro')\nauc = roc_auc_score(y_test, lr.predict_proba(X_test_processed)[:,1])", 'Logistic Regression')
+    if t3_is_d1:
+        insight_box("Logistic Regression serves as our <strong>linear baseline</strong>. With <code>class_weight='balanced'</code>, it achieves 82% accuracy and AUC-ROC of 0.896. The F1-macro of 0.811 indicates room for improvement.")
+    else:
+        insight_box("On Dataset 2, Logistic Regression achieves 71.3% accuracy — only ~1 percentage point below the tree models. This confirms that the signal is largely <strong>linear in Age</strong>, leaving little room for non-linear models to improve.")
 
     divider()
 
     # --- 2.3 Decision Tree ---
     st.markdown("### 2.3 Decision Tree (CART)")
-    if all_metrics:
-        dt_m = next((m for m in all_metrics if m["Model"] == "Decision Tree"), None)
-        if dt_m:
-            dc1, dc2, dc3, dc4, dc5 = st.columns(5)
-            dc1.metric("Accuracy", f'{dt_m["Accuracy"]:.4f}')
-            dc2.metric("Precision", f'{dt_m["Precision"]:.4f}')
-            dc3.metric("Recall", f'{dt_m["Recall"]:.4f}')
-            dc4.metric("F1-macro", f'{dt_m["F1-macro"]:.4f}')
-            dc5.metric("AUC-ROC", f'{dt_m["AUC-ROC"]:.4f}')
-    if best_params and "Decision Tree" in best_params:
-        st.markdown("**Best Hyperparameters (5-fold CV, GridSearchCV):**")
-        st.json(best_params["Decision Tree"])
+    dt_m = next((m for m in t3_metrics if m["Model"] == "Decision Tree"), None) if t3_metrics else None
+    _model_card("Decision Tree", dt_m, t3_params)
     st.markdown("**Decision Tree Visualization:**")
-    safe_image(os.path.join(PLOTS, "decision_tree.png"))
-    show_code("from sklearn.tree import plot_tree\ndt_grid = GridSearchCV(\n    DecisionTreeClassifier(random_state=42),\n    {'max_depth':[3,5,7,10],\n     'min_samples_leaf':[5,10,20,50]},\n    cv=5, scoring='f1_macro')\nplot_tree(dt_grid.best_estimator_,\n    filled=True, feature_names=features)", 'Decision Tree Visualization')
-    insight_box(
-        "The Decision Tree was tuned via <strong>5-fold cross-validation</strong> with GridSearchCV "
-        "over <code>max_depth=[3,5,7,10]</code> and <code>min_samples_leaf=[5,10,20,50]</code>. "
-        "The best configuration (<code>max_depth=5, min_samples_leaf=10</code>) achieves 93.8% "
-        "accuracy. The tree visualization shows that FunctionalAssessment is the root split, "
-        "confirming its importance as the top predictor."
-    )
+    safe_image(os.path.join(t3_plots, "decision_tree.png"))
+    show_code("dt_grid = GridSearchCV(\n    DecisionTreeClassifier(random_state=42, class_weight='balanced'),\n    {'max_depth': [3, 5, 7, 10], 'min_samples_leaf': [5, 10, 20, 50]},\n    cv=5, scoring='f1_macro', n_jobs=-1)\ndt_grid.fit(X_train_processed, y_train)\ndt = dt_grid.best_estimator_\nplot_tree(dt, filled=True, feature_names=feature_names,\n          class_names=['No', 'Yes'], rounded=True)", 'Decision Tree (GridSearchCV + Visualization)')
+    if t3_is_d1:
+        insight_box("The best configuration (<code>max_depth=5, min_samples_leaf=10</code>) achieves 93.8% accuracy. The tree visualization shows FunctionalAssessment as the root split, confirming its importance.")
+    else:
+        insight_box("The best configuration (<code>max_depth=3, min_samples_leaf=5</code>) achieves 72.6% accuracy. The shallow depth confirms that only a few features (primarily Age) carry predictive signal.")
 
     divider()
 
     # --- 2.4 Random Forest ---
     st.markdown("### 2.4 Random Forest")
-    if all_metrics:
-        rf_m = next((m for m in all_metrics if m["Model"] == "Random Forest"), None)
-        if rf_m:
-            rc1, rc2, rc3, rc4, rc5 = st.columns(5)
-            rc1.metric("Accuracy", f'{rf_m["Accuracy"]:.4f}')
-            rc2.metric("Precision", f'{rf_m["Precision"]:.4f}')
-            rc3.metric("Recall", f'{rf_m["Recall"]:.4f}')
-            rc4.metric("F1-macro", f'{rf_m["F1-macro"]:.4f}')
-            rc5.metric("AUC-ROC", f'{rf_m["AUC-ROC"]:.4f}')
-    if best_params and "Random Forest" in best_params:
-        st.markdown("**Best Hyperparameters (5-fold CV, GridSearchCV):**")
-        st.json(best_params["Random Forest"])
-    st.markdown("**ROC Curve:**")
-    safe_image(os.path.join(PLOTS, "rf_roc_curve.png"))
-    show_code("from sklearn.metrics import roc_curve, auc\ny_prob = rf.predict_proba(X_test)[:,1]\nfpr, tpr, _ = roc_curve(y_test, y_prob)\nplt.plot(fpr, tpr,\n    label=f'RF (AUC={auc(fpr,tpr):.4f})')", 'Random Forest ROC Curve')
-    insight_box(
-        "Random Forest was tuned over <code>n_estimators=[50,100,200]</code> and "
-        "<code>max_depth=[3,5,8]</code> with <code>class_weight='balanced'</code>. "
-        "The best configuration (200 trees, max_depth=5) achieves 95.04% accuracy and "
-        "F1-macro of 0.9454. The ROC curve shows excellent discrimination with AUC=0.9434, "
-        "indicating the model correctly ranks positive cases above negative ones in 94.3% of cases."
-    )
+    rf_m = next((m for m in t3_metrics if m["Model"] == "Random Forest"), None) if t3_metrics else None
+    _model_card("Random Forest", rf_m, t3_params)
+    st.markdown("**ROC Curves:**")
+    if t3_is_d1:
+        safe_image(os.path.join(t3_plots, "rf_roc_curve.png"))
+    else:
+        safe_image(os.path.join(t3_plots, "all_roc_curves.png"))
+    show_code("rf_grid = GridSearchCV(\n    RandomForestClassifier(random_state=42, class_weight='balanced'),\n    {'n_estimators': [50, 100, 200], 'max_depth': [3, 5, 8]},\n    cv=5, scoring='f1_macro', n_jobs=-1)\nrf_grid.fit(X_train_processed, y_train)\nrf = rf_grid.best_estimator_\ny_prob = rf.predict_proba(X_test_processed)[:, 1]\nfpr, tpr, _ = roc_curve(y_test, y_prob)", 'Random Forest (GridSearchCV + ROC)')
+    if t3_is_d1:
+        insight_box("The best configuration (200 trees, max_depth=5) achieves 95.04% accuracy and F1-macro of 0.9454. The ROC curve shows excellent discrimination with AUC=0.9434.")
+    else:
+        insight_box("The best configuration (200 trees, max_depth=8) achieves 72.6% accuracy and AUC=0.802. Despite 200 trees, the ensemble cannot overcome the weak feature signal.")
 
     divider()
 
     # --- 2.5 XGBoost ---
     st.markdown("### 2.5 XGBoost (Gradient Boosted Trees)")
-    if all_metrics:
-        xgb_m = next((m for m in all_metrics if m["Model"] == "XGBoost"), None)
-        if xgb_m:
-            xc1, xc2, xc3, xc4, xc5 = st.columns(5)
-            xc1.metric("Accuracy", f'{xgb_m["Accuracy"]:.4f}')
-            xc2.metric("Precision", f'{xgb_m["Precision"]:.4f}')
-            xc3.metric("Recall", f'{xgb_m["Recall"]:.4f}')
-            xc4.metric("F1-macro", f'{xgb_m["F1-macro"]:.4f}')
-            xc5.metric("AUC-ROC", f'{xgb_m["AUC-ROC"]:.4f}')
-    if best_params and "XGBoost" in best_params:
-        st.markdown("**Best Hyperparameters (5-fold CV, GridSearchCV):**")
-        st.json(best_params["XGBoost"])
+    xgb_m = next((m for m in t3_metrics if m["Model"] == "XGBoost"), None) if t3_metrics else None
+    _model_card("XGBoost", xgb_m, t3_params)
     st.markdown("**All Models ROC Curves:**")
-    safe_image(os.path.join(PLOTS, "all_roc_curves.png"))
-    show_code("for name, model in models.items():\n    y_prob = model.predict_proba(X_test)[:,1]\n    fpr, tpr, _ = roc_curve(y_test, y_prob)\n    plt.plot(fpr, tpr,\n        label=f'{name} (AUC={auc(fpr,tpr):.4f})')", 'All Models ROC Curves')
-    insight_box(
-        "XGBoost was tuned over <strong>three hyperparameters</strong>: "
-        "<code>n_estimators=[50,100,200]</code>, <code>max_depth=[3,4,5,6]</code>, and "
-        "<code>learning_rate=[0.01,0.05,0.1]</code>. The best configuration "
-        "(100 trees, max_depth=5, lr=0.05) achieves the <strong>highest F1-macro (0.9456) "
-        "and AUC-ROC (0.9472)</strong> of all models. The combined ROC curve plot shows XGBoost's "
-        "curve consistently above or equal to all other models across all threshold values."
-    )
+    safe_image(os.path.join(t3_plots, "all_roc_curves.png"))
+    show_code("spw = neg_count / pos_count  # scale_pos_weight\nxgb_grid = GridSearchCV(\n    XGBClassifier(random_state=42, scale_pos_weight=spw,\n                  eval_metric='logloss'),\n    {'n_estimators': [50, 100, 200],\n     'max_depth': [3, 4, 5, 6],\n     'learning_rate': [0.01, 0.05, 0.1]},\n    cv=5, scoring='f1_macro', n_jobs=-1)\nxgb_grid.fit(X_train_processed, y_train)\nxgb_model = xgb_grid.best_estimator_", 'XGBoost (GridSearchCV)')
+    if t3_is_d1:
+        insight_box("XGBoost achieves the <strong>highest F1-macro (0.9456) and AUC-ROC (0.9472)</strong> of all models. The combined ROC curve plot shows XGBoost's curve consistently above or equal to all other models.")
+    else:
+        insight_box("XGBoost achieves 72.6% accuracy and AUC=0.802 — essentially tied with Random Forest. The best configuration uses only 50 trees with max_depth=4, suggesting the model quickly saturates the available signal.")
 
     divider()
 
     # --- 2.6 MLP Neural Network ---
-    st.markdown("### 2.6 MLP Neural Network")
-    if all_metrics:
-        mlp_m = next((m for m in all_metrics if m["Model"] == "MLP Neural Network"), None)
-        if mlp_m:
-            mc1, mc2, mc3, mc4, mc5 = st.columns(5)
-            mc1.metric("Accuracy", f'{mlp_m["Accuracy"]:.4f}')
-            mc2.metric("Precision", f'{mlp_m["Precision"]:.4f}')
-            mc3.metric("Recall", f'{mlp_m["Recall"]:.4f}')
-            mc4.metric("F1-macro", f'{mlp_m["F1-macro"]:.4f}')
-            mc5.metric("AUC-ROC", f'{mlp_m["AUC-ROC"]:.4f}')
-    if best_params:
-        mlp_p = best_params.get("MLP Neural Network", best_params.get("MLP (Tuned)", {}))
+    st.markdown("### 2.6 MLP Neural Network (Keras)")
+    mlp_m = next((m for m in t3_metrics if m["Model"] == "MLP Neural Network"), None) if t3_metrics else None
+    if mlp_m:
+        mc1, mc2, mc3, mc4, mc5 = st.columns(5)
+        mc1.metric("Accuracy",  f'{mlp_m["Accuracy"]:.4f}')
+        mc2.metric("Precision", f'{mlp_m["Precision"]:.4f}')
+        mc3.metric("Recall",    f'{mlp_m["Recall"]:.4f}')
+        mc4.metric("F1-macro",  f'{mlp_m["F1-macro"]:.4f}')
+        mc5.metric("AUC-ROC",   f'{mlp_m["AUC-ROC"]:.4f}')
+    if t3_params:
+        mlp_p = t3_params.get("MLP Neural Network", t3_params.get("MLP (Tuned)", {}))
         if mlp_p:
             st.markdown("**Architecture & Hyperparameters:**")
             st.json(mlp_p)
     st.markdown("**Training History (Loss & Accuracy):**")
-    safe_image(os.path.join(PLOTS, "mlp_training_history.png"))
-    show_code("# Keras Sequential MLP\nmodel = keras.Sequential([\n    layers.Dense(256, activation='relu'),\n    layers.Dropout(0.3),\n    layers.Dense(256, activation='relu'),\n    layers.Dropout(0.3),\n    layers.Dense(1, activation='sigmoid')])\nmodel.compile(optimizer='adam',\n    loss='binary_crossentropy')\nhistory = model.fit(X, y, epochs=50)", 'MLP Training History')
-    insight_box(
-        "The MLP has two hidden layers of 256 units each with ReLU activation, dropout "
-        "regularization (0.3), and a sigmoid output layer for binary classification. It was "
-        "trained with Adam optimizer and binary cross-entropy loss. Despite proper architecture, "
-        "the MLP achieves only 82% accuracy — comparable to Logistic Regression. This is likely "
-        "because the dataset (2,149 samples) is too small for deep learning to find patterns "
-        "beyond what simpler models capture."
-    )
+    safe_image(os.path.join(t3_plots, "mlp_training_history.png"))
+    show_code("def build_mlp(hu=256, lr=0.01, dr=0.3):\n    m = keras.Sequential([\n        layers.Input(shape=(input_dim,)),\n        layers.Dense(hu, activation='relu'),\n        layers.Dropout(dr),\n        layers.Dense(hu, activation='relu'),\n        layers.Dropout(dr),\n        layers.Dense(1, activation='sigmoid')])\n    m.compile(optimizer=keras.optimizers.Adam(learning_rate=lr),\n              loss='binary_crossentropy', metrics=['accuracy'])\n    return m\n\n# Grid search: hu=[64,128,256], lr=[0.001,0.01], dr=[0.2,0.3,0.5]\nfinal_mlp = build_mlp(**best_cfg)\nhistory = final_mlp.fit(X_tr, y_tr, epochs=50, batch_size=32,\n                        validation_data=(X_val, y_val), class_weight=cw)", 'MLP Neural Network (Keras)')
+    if t3_is_d1:
+        insight_box("The MLP achieves 84% accuracy — comparable to Logistic Regression. With only 2,149 samples, the neural network cannot find patterns beyond what simpler models capture. For tabular data of this size, gradient-boosted trees remain the gold standard.")
+    else:
+        insight_box("The best MLP config (h=64, lr=0.001, dropout=0.2) achieves 71.3% accuracy — the <strong>smallest network won</strong>. Larger networks (h=128, h=256) performed worse, confirming that with weak signal, additional capacity just overfits noise.")
 
-    # MLP Tuning Results (Bonus)
-    if mlp_tuning_df is not None:
+    # MLP Tuning Results
+    t3_tuning_df = mlp_tuning_df if t3_is_d1 else load_csv(os.path.join(PLOTS_D2, "mlp_tuning_results.csv"))
+    if t3_tuning_df is not None:
         divider()
-        st.markdown("### Bonus: MLP Hyperparameter Tuning Results")
-        safe_image(os.path.join(PLOTS, "mlp_tuning_results.png"))
-        st.dataframe(mlp_tuning_df.head(10), use_container_width=True, hide_index=True)
-        show_code("# Grid search over:\n#   hidden_units: [64, 128, 256]\n#   learning_rate: [0.001, 0.01]\n#   dropout_rate: [0.2, 0.3, 0.5]\ntuning_df = pd.read_csv(\n    'plots/mlp_tuning_results.csv')\nst.dataframe(tuning_df.head(10))", 'MLP Tuning Results')
-        insight_box(
-            "<strong>Bonus (1 pt):</strong> We performed grid search over hidden layer sizes "
-            "[64, 128, 256], learning rates [0.001, 0.01], and dropout rates [0.2, 0.3, 0.5]. "
-            "The best configuration (256 units, lr=0.01, dropout=0.3) was selected based on "
-            "validation F1-macro. The tuning results show diminishing returns beyond 128 units, "
-            "confirming that model capacity is not the bottleneck — data volume is."
-        )
+        st.markdown("### MLP Hyperparameter Tuning Results")
+        safe_image(os.path.join(t3_plots, "mlp_tuning_results.png"))
+        st.dataframe(t3_tuning_df.head(10), use_container_width=True, hide_index=True)
 
     divider()
 
-    # ── Final Comparison Paragraph ──
+    # ── Final Comparison Discussion ──
     section_header("findings", "Model Comparison Discussion")
-    st.markdown("""
+    if t3_is_d1:
+        st.markdown("""
 <div class="narrative">
 <strong>Overall, XGBoost is the recommended model</strong> for this Alzheimer's classification task.
 It achieves the highest F1-macro (0.9456) and AUC-ROC (0.9472), with balanced precision and
 recall. Random Forest is a close second (F1=0.9454) and may be preferred in settings where
-model simplicity and interpretability are valued, since individual trees can be inspected.
+model simplicity and interpretability are valued.
 <br><br>
 The <strong>Logistic Regression baseline</strong> (F1=0.8114) confirms that the relationship between
 features and diagnosis is substantially non-linear — tree-based models capture interaction
 effects (e.g., low MMSE <em>combined with</em> low ADL) that a linear model cannot represent.
 <br><br>
-The <strong>MLP Neural Network</strong> (F1=0.8017) underperforms despite having sufficient model
-capacity. With only 2,149 training samples, the neural network cannot learn robust
-representations and is prone to overfitting. For tabular data of this size, gradient-boosted
-trees remain the gold standard.
-<br><br>
 <strong>Trade-offs:</strong> XGBoost offers the best raw performance but is less interpretable than
 a single Decision Tree. We address this with SHAP analysis in the Explainability tab.
-Random Forest provides a good balance of performance and robustness. Logistic Regression,
-while weakest, offers full coefficient interpretability and may be preferred in
-regulatory contexts requiring transparent models.
 </div>
 """, unsafe_allow_html=True)
+    else:
+        st.markdown("""
+<div class="narrative">
+<strong>No single model stands out on Dataset 2</strong> — all five classifiers achieve 71–73%
+accuracy and ~0.80 AUC-ROC. This is a fundamentally different result from Dataset 1, where
+XGBoost reached 95% accuracy.
+<br><br>
+<strong>Why?</strong> Dataset 2's features are mostly demographic and lifestyle factors with near-zero
+correlation to the target. Only <strong>Age</strong> (r=0.42), <strong>Genetic Risk Factor</strong>
+(r=0.19), and <strong>Family History</strong> (r=0.14) carry meaningful signal. The remaining 21
+features contribute almost nothing. No amount of model complexity can overcome weak features.
+<br><br>
+<strong>Key takeaway:</strong> Model performance is bounded by <strong>feature quality, not model
+complexity</strong>. This is a critical lesson for applied data science — investing in better
+features (e.g., cognitive test scores, biomarkers) would yield far greater returns than
+tuning hyperparameters on uninformative demographic data.
+</div>
+""", unsafe_allow_html=True)
+
+    # ── Cross-Dataset Comparison (always shown) ──
+    divider()
+    section_header("chart", "Cross-Dataset Comparison")
+    if all_metrics and all_metrics_d2:
+        st.markdown("""
+<div class="narrative">
+The table below compares model performance across both datasets, revealing how
+<strong>feature quality</strong> — not model architecture — determines the performance ceiling.
+</div>
+""", unsafe_allow_html=True)
+        d1_df = pd.DataFrame(all_metrics)[["Model", "F1-macro", "AUC-ROC"]].rename(columns={"F1-macro": "D1 F1", "AUC-ROC": "D1 AUC"})
+        d2_df = pd.DataFrame(all_metrics_d2)[["Model", "F1-macro", "AUC-ROC"]].rename(columns={"F1-macro": "D2 F1", "AUC-ROC": "D2 AUC"})
+        cross_df = d1_df.merge(d2_df, on="Model")
+        cross_df["F1 Gap"] = cross_df["D1 F1"] - cross_df["D2 F1"]
+        st.dataframe(
+            cross_df.style.format({"D1 F1": "{:.4f}", "D1 AUC": "{:.4f}", "D2 F1": "{:.4f}", "D2 AUC": "{:.4f}", "F1 Gap": "{:.4f}"}),
+            use_container_width=True, hide_index=True,
+        )
+        insight_box(
+            "The <strong>F1 Gap column</strong> tells the story: every model drops ~0.20 F1 points "
+            "moving from Dataset 1 to Dataset 2. The gap is remarkably consistent across model "
+            "types (0.10–0.23), confirming that the performance difference is driven by "
+            "<strong>data quality, not model choice</strong>. Dataset 1's clinical assessments "
+            "(MMSE, ADL, FunctionalAssessment) are purpose-built diagnostic instruments; "
+            "Dataset 2's demographic features were never designed to predict Alzheimer's."
+        )
 
 
 # ==============================================================================
@@ -1016,9 +1118,17 @@ with tab4:
     section_header("brain", "Explainability & Interactive Prediction",
                    "SHAP analysis of the best model + real-time risk prediction")
 
+    # ── Dataset selector ──
+    t4_is_d1 = dataset_switcher("ds_tab4")
+    t4_plots     = PLOTS     if t4_is_d1 else PLOTS_D2
+    t4_shap_meta = shap_meta if t4_is_d1 else shap_meta_d2
+
+    divider()
+
     # ── Part 3: SHAP Explainability ──
     st.markdown("## Part 3: SHAP Explainability (XGBoost)")
-    st.markdown("""
+    if t4_is_d1:
+        st.markdown("""
 <div class="narrative">
 We apply <strong>SHAP (SHapley Additive exPlanations)</strong> to the best tree-based model
 (<strong>XGBoost</strong>, F1-macro=0.9456) to understand which features drive predictions and how
@@ -1026,100 +1136,118 @@ they influence the model's output. SHAP values are grounded in cooperative game 
 provide consistent, locally accurate feature attributions for every prediction.
 </div>
 """, unsafe_allow_html=True)
+    else:
+        st.markdown("""
+<div class="narrative">
+We apply <strong>SHAP</strong> to Dataset 2's <strong>XGBoost</strong> model (AUC=0.802) to reveal
+which features the model relies on. Given the weak overall signal, this analysis is
+especially important: it confirms whether the model learned <strong>clinically meaningful
+patterns</strong> or is simply memorizing Age as a proxy for risk.
+</div>
+""", unsafe_allow_html=True)
 
     divider()
 
     # --- SHAP Summary / Beeswarm Plot ---
     st.markdown("### SHAP Summary (Beeswarm) Plot")
-    safe_image(os.path.join(PLOTS, "shap_beeswarm.png"))
-    show_code('import shap\nexplainer = shap.TreeExplainer(xgb_model)\nshap_values = explainer.shap_values(X_test)\nshap.summary_plot(shap_values, X_test,\n    feature_names=feature_names)', 'SHAP Beeswarm Plot')
-    insight_box(
-        "<strong>The beeswarm plot shows every patient as a dot for each feature.</strong> "
-        "Color indicates the feature value (red=high, blue=low), and horizontal position "
-        "shows the SHAP impact on prediction. FunctionalAssessment has the widest spread, "
-        "meaning it has the most variable impact across patients. Low FunctionalAssessment "
-        "values (blue dots on the right) strongly push predictions toward Alzheimer's diagnosis. "
-        "Similarly, low ADL scores and high MemoryComplaints increase predicted risk."
-    )
+    safe_image(os.path.join(t4_plots, "shap_beeswarm.png"))
+    show_code("import shap\nexplainer = shap.TreeExplainer(xgb_model)\nshap_values = explainer.shap_values(X_test_df)\nshap.summary_plot(shap_values, X_test_df,\n                  feature_names=feature_names,\n                  max_display=20, show=False)", 'SHAP Beeswarm Plot')
+    if t4_is_d1:
+        insight_box(
+            "<strong>The beeswarm plot shows every patient as a dot for each feature.</strong> "
+            "FunctionalAssessment has the widest spread — low values (blue dots on the right) "
+            "strongly push predictions toward Alzheimer's diagnosis. Similarly, low ADL scores "
+            "and high MemoryComplaints increase predicted risk."
+        )
+    else:
+        insight_box(
+            "<strong>Age completely dominates the beeswarm plot</strong>, with a SHAP spread far "
+            "wider than any other feature. Higher Age (red dots) pushes predictions strongly "
+            "toward Alzheimer's. Genetic Risk Factor and Family History show modest effects. "
+            "All other features are compressed near zero, confirming they contribute almost "
+            "no predictive signal."
+        )
 
     divider()
 
     # --- SHAP Bar Plot ---
     st.markdown("### SHAP Feature Importance (Bar Plot)")
-    if shap_imp_df is not None:
-        top_shap = shap_imp_df.head(10).copy()
-        fig_shap_bar = go.Figure(go.Bar(
-            x=top_shap["Mean |SHAP|"].values[::-1],
-            y=top_shap["Feature"].values[::-1],
-            orientation="h",
-            marker_color="#7c3aed",
-            text=top_shap["Mean |SHAP|"].values[::-1].round(3),
-            textposition="outside",
-        ))
-        fig_shap_bar.update_layout(**plotly_layout(
-            title="Top 10 Features by Mean |SHAP Value|",
-            height=450, xaxis_title="Mean |SHAP Value|", yaxis_title="",
-            margin=dict(l=180, t=50, b=30, r=40),
-        ))
-        st.plotly_chart(fig_shap_bar, use_container_width=True, config=plotly_config())
+    safe_image(os.path.join(t4_plots, "shap_bar.png"))
+    show_code("shap.summary_plot(shap_values, X_test_df,\n                  plot_type='bar',\n                  feature_names=feature_names,\n                  max_display=20, show=False)", 'SHAP Feature Importance (Bar)')
+    if t4_is_d1:
+        insight_box(
+            "<strong>FunctionalAssessment (mean |SHAP|=1.33) is the single most important feature</strong>, "
+            "followed by ADL (1.10), MemoryComplaints (0.83), and MMSE (0.82). These top four "
+            "are all <strong>cognitive and functional assessments</strong>. Notably, demographic "
+            "features like Age (0.08) and Gender (0.003) have negligible SHAP values."
+        )
     else:
-        safe_image(os.path.join(PLOTS, "shap_bar.png"))
-
-    show_code("top = shap_imp_df.head(10)\nfig = go.Figure(go.Bar(\n    x=top['Mean |SHAP|'][::-1],\n    y=top['Feature'][::-1],\n    orientation='h',\n    marker_color='#7c3aed'))\nst.plotly_chart(fig)", 'SHAP Feature Importance Bar')
-    insight_box(
-        "<strong>FunctionalAssessment (mean |SHAP|=1.33) is the single most important feature</strong>, "
-        "followed by ADL (1.10), MemoryComplaints (0.83), and MMSE (0.82). These top four features "
-        "are all <strong>cognitive and functional assessments</strong> — clinically validated indicators "
-        "of Alzheimer's progression. BehavioralProblems ranks 5th (0.67). Notably, demographic "
-        "features like Age (0.08), Gender (0.003), and Ethnicity (0.009) have negligible SHAP "
-        "values, confirming the model does not rely on protected characteristics."
-    )
+        insight_box(
+            "<strong>Age (mean |SHAP|=0.90) dwarfs all other features</strong>, followed by "
+            "Genetic Risk Factor (0.35) and Family History (0.29). After these top three, "
+            "there is a <strong>cliff to near-zero</strong>: Country dummies contribute ~0.01 each, "
+            "and all lifestyle/health features are below 0.002. This is the opposite of "
+            "Dataset 1, where 5–6 features had meaningful SHAP values."
+        )
 
     divider()
 
     # --- SHAP Waterfall Plot ---
     st.markdown("### SHAP Waterfall Plot (Individual Prediction)")
-    safe_image(os.path.join(PLOTS, "shap_waterfall.png"))
-    if shap_meta:
-        prob = shap_meta.get("high_risk_patient_prob", 0.97)
-        show_code('high_risk = np.argmax(\n    xgb.predict_proba(X_test)[:,1])\nexp = shap.Explanation(\n    values=shap_values[high_risk],\n    base_values=explainer.expected_value,\n    feature_names=feature_names)\nshap.plots.waterfall(exp, max_display=15)', 'SHAP Waterfall Plot')
-        insight_box(
-            f"<strong>This waterfall plot explains a single high-risk prediction</strong> "
-            f"(predicted probability: {prob:.1%}). Starting from the base value (population average), "
-            "each bar shows how a feature pushes the prediction up (red) or down (blue). "
-            "For this patient, low FunctionalAssessment (+1.8), low ADL (+1.2), and presence of "
-            "MemoryComplaints (+0.9) are the primary drivers toward a positive diagnosis. "
-            "This type of per-patient explanation is critical for clinical decision-making — "
-            "a physician can see <em>exactly why</em> the model flagged this patient."
-        )
+    safe_image(os.path.join(t4_plots, "shap_waterfall.png"))
+    if t4_shap_meta:
+        prob = t4_shap_meta.get("waterfall_sample_prob", t4_shap_meta.get("high_risk_patient_prob", 0.93))
+        show_code("y_proba = model.predict_proba(X_test)[:, 1]\nhigh_risk_idx = np.where((y_proba > 0.85) & (y_test == 1))[0][0]\nexplanation = shap.Explanation(\n    values=shap_values[high_risk_idx],\n    base_values=explainer.expected_value,\n    data=X_test_df.iloc[high_risk_idx].values,\n    feature_names=feature_names)\nshap.plots.waterfall(explanation, max_display=15, show=False)", 'SHAP Waterfall Plot')
+        if t4_is_d1:
+            insight_box(
+                f"<strong>This waterfall explains a single high-risk prediction</strong> "
+                f"(predicted probability: {prob:.1%}). Low FunctionalAssessment, low ADL, and "
+                "MemoryComplaints are the primary drivers. This per-patient explanation is "
+                "critical for clinical decision-making."
+            )
+        else:
+            insight_box(
+                f"<strong>This waterfall explains a high-risk prediction</strong> "
+                f"(predicted probability: {prob:.1%}). The explanation is strikingly sparse: "
+                "Age alone accounts for the majority of the push toward a positive diagnosis, "
+                "with Genetic Risk Factor and Family History adding modest contributions. "
+                "All other features are negligible."
+            )
 
     divider()
 
     # --- SHAP Direction Summary ---
     st.markdown("### How Features Influence Predictions")
-    st.markdown("""
+    if t4_is_d1:
+        st.markdown("""
 <div class="narrative">
-Based on the SHAP analysis, here is how the top features influence the model:
+<strong>FunctionalAssessment ↓ = Higher Risk:</strong> Lower functional assessment scores
+strongly increase predicted Alzheimer's probability. This is the most influential feature.
 <br><br>
-<strong>FunctionalAssessment \u2193 = Higher Risk:</strong> Lower functional assessment scores
-(indicating reduced ability to perform complex tasks) strongly increase predicted
-Alzheimer's probability. This is the single most influential feature.
+<strong>ADL ↓ = Higher Risk:</strong> Lower Activities of Daily Living scores (difficulty with
+basic self-care) are the second strongest predictor.
 <br><br>
-<strong>ADL \u2193 = Higher Risk:</strong> Lower Activities of Daily Living scores (difficulty with
-basic self-care) are the second strongest predictor of diagnosis.
+<strong>MemoryComplaints ↑ = Higher Risk:</strong> Presence of memory complaints substantially
+increases predicted risk.
 <br><br>
-<strong>MemoryComplaints \u2191 = Higher Risk:</strong> Presence of memory complaints substantially
-increases predicted risk, consistent with clinical understanding.
+<strong>MMSE ↓ = Higher Risk:</strong> Lower Mini-Mental State Exam scores indicate cognitive
+decline. These findings are <strong>clinically meaningful and actionable</strong>.
+</div>
+""", unsafe_allow_html=True)
+    else:
+        st.markdown("""
+<div class="narrative">
+<strong>Age ↑ = Higher Risk:</strong> Older age is by far the dominant predictor, accounting for
+~60% of the model's total SHAP budget. Epidemiologically valid but not clinically actionable.
 <br><br>
-<strong>MMSE \u2193 = Higher Risk:</strong> Lower Mini-Mental State Exam scores indicate cognitive
-decline and push predictions toward positive diagnosis.
+<strong>Genetic Risk Factor (APOE-ε4) = Higher Risk:</strong> Presence of the APOE-ε4 allele
+adds meaningful risk, consistent with the known genetic basis of Alzheimer's.
 <br><br>
-<strong>BehavioralProblems \u2191 = Higher Risk:</strong> Behavioral changes are a known early
-indicator of neurodegeneration.
+<strong>Family History = Higher Risk:</strong> Captures both genetic and shared environmental factors.
 <br><br>
-These findings are <strong>clinically meaningful and actionable</strong>. A healthcare decision-maker
-can use this model knowing it relies on validated clinical indicators, not spurious
-correlations. The model supports — rather than replaces — clinical judgment.
+<strong>All other features ≈ negligible:</strong> Country, BMI, Education, Smoking, Diet, Sleep —
+all contribute near-zero SHAP values. The dataset lacks the <strong>clinical depth</strong>
+(e.g., cognitive tests, biomarkers) needed for accurate population-level screening.
 </div>
 """, unsafe_allow_html=True)
 
@@ -1134,8 +1262,7 @@ correlations. The model supports — rather than replaces — clinical judgment.
 <div class="narrative">
 Use the controls below to input patient characteristics and get a real-time prediction
 from any of the five trained models. The app loads <strong>pre-trained models</strong> from disk
-(no retraining occurs). After prediction, a SHAP waterfall plot is generated to explain
-the individual result.
+(no retraining occurs). The input form adapts to the selected dataset's features.
 </div>
 """, unsafe_allow_html=True)
 
@@ -1148,106 +1275,139 @@ the individual result.
     )
 
     # Load selected model and preprocessor
-    pred_model = load_model(MODEL_FILES[pred_model_name])
-    preprocessor = load_model("preprocessor.joblib")
+    if t4_is_d1:
+        pred_model = load_model(MODEL_FILES[pred_model_name])
+        preprocessor = load_model("preprocessor.joblib")
+    else:
+        pred_model = load_model_d2(MODEL_FILES[pred_model_name])
+        preprocessor = load_model_d2("preprocessor.joblib")
 
     if pred_model is None or preprocessor is None:
-        st.error("Model or preprocessor file not found. Please ensure all .joblib files are in the models/ directory.")
+        st.error("Model or preprocessor file not found.")
     else:
-        # Build input form using top SHAP features + key demographics
         st.markdown("### Patient Characteristics")
+        defaults = (train_defaults if t4_is_d1 else train_defaults_d2) or {}
 
-        # Use train_defaults for default values
-        defaults = train_defaults if train_defaults else {}
+        if t4_is_d1:
+            # ── Dataset 1 inputs (clinical features) ──
+            fc1, fc2, fc3, fc4 = st.columns(4)
+            with fc1:
+                inp_func = st.slider("Functional Assessment", 0.0, 10.0, float(defaults.get("FunctionalAssessment", 5.0)), 0.1, help="Score 0-10; lower = more impaired")
+                inp_mmse = st.slider("MMSE Score", 0.0, 30.0, float(defaults.get("MMSE", 15.0)), 0.5, help="Mini-Mental State Exam")
+                inp_age = st.slider("Age", 60, 90, int(defaults.get("Age", 75)))
+                inp_bmi = st.slider("BMI", 15.0, 40.0, float(defaults.get("BMI", 28.0)), 0.1)
+            with fc2:
+                inp_adl = st.slider("ADL Score", 0.0, 10.0, float(defaults.get("ADL", 5.0)), 0.1, help="Activities of Daily Living")
+                inp_memory = st.selectbox("Memory Complaints", [0, 1], index=int(defaults.get("MemoryComplaints", 0)), format_func=lambda x: "Yes" if x else "No")
+                inp_behav = st.selectbox("Behavioral Problems", [0, 1], index=int(defaults.get("BehavioralProblems", 0)), format_func=lambda x: "Yes" if x else "No")
+                inp_confusion = st.selectbox("Confusion", [0, 1], index=int(defaults.get("Confusion", 0)), format_func=lambda x: "Yes" if x else "No")
+            with fc3:
+                inp_sleep = st.slider("Sleep Quality", 4.0, 10.0, float(defaults.get("SleepQuality", 7.0)), 0.1)
+                inp_phys = st.slider("Physical Activity", 0.0, 10.0, float(defaults.get("PhysicalActivity", 5.0)), 0.1)
+                inp_diet = st.slider("Diet Quality", 0.0, 10.0, float(defaults.get("DietQuality", 5.0)), 0.1)
+                inp_alcohol = st.slider("Alcohol Consumption", 0.0, 20.0, float(defaults.get("AlcoholConsumption", 10.0)), 0.5)
+            with fc4:
+                inp_sbp = st.slider("Systolic BP", 90, 180, int(defaults.get("SystolicBP", 133)))
+                inp_dbp = st.slider("Diastolic BP", 60, 120, int(defaults.get("DiastolicBP", 91)))
+                inp_chol = st.slider("Total Cholesterol", 150.0, 300.0, float(defaults.get("CholesterolTotal", 226.0)), 1.0)
+                inp_gender = st.selectbox("Gender", [0, 1], index=int(defaults.get("Gender", 1)), format_func=lambda x: "Male" if x else "Female")
 
-        fc1, fc2, fc3, fc4 = st.columns(4)
-        with fc1:
-            inp_func = st.slider("Functional Assessment", 0.0, 10.0,
-                                 float(defaults.get("FunctionalAssessment", 5.0)), 0.1,
-                                 help="Score 0-10; lower = more impaired")
-            inp_mmse = st.slider("MMSE Score", 0.0, 30.0,
-                                 float(defaults.get("MMSE", 15.0)), 0.5,
-                                 help="Mini-Mental State Exam; lower = more impaired")
-            inp_age = st.slider("Age", 60, 90,
-                                int(defaults.get("Age", 75)),
-                                help="Patient age in years")
-            inp_bmi = st.slider("BMI", 15.0, 40.0,
-                                float(defaults.get("BMI", 28.0)), 0.1)
-        with fc2:
-            inp_adl = st.slider("ADL Score", 0.0, 10.0,
-                                float(defaults.get("ADL", 5.0)), 0.1,
-                                help="Activities of Daily Living; lower = more impaired")
-            inp_memory = st.selectbox("Memory Complaints", [0, 1],
-                                      index=int(defaults.get("MemoryComplaints", 0)),
-                                      format_func=lambda x: "Yes" if x else "No")
-            inp_behav = st.selectbox("Behavioral Problems", [0, 1],
-                                     index=int(defaults.get("BehavioralProblems", 0)),
-                                     format_func=lambda x: "Yes" if x else "No")
-            inp_confusion = st.selectbox("Confusion", [0, 1],
-                                         index=int(defaults.get("Confusion", 0)),
-                                         format_func=lambda x: "Yes" if x else "No")
-        with fc3:
-            inp_sleep = st.slider("Sleep Quality", 4.0, 10.0,
-                                  float(defaults.get("SleepQuality", 7.0)), 0.1)
-            inp_phys = st.slider("Physical Activity", 0.0, 10.0,
-                                 float(defaults.get("PhysicalActivity", 5.0)), 0.1)
-            inp_diet = st.slider("Diet Quality", 0.0, 10.0,
-                                 float(defaults.get("DietQuality", 5.0)), 0.1)
-            inp_alcohol = st.slider("Alcohol Consumption", 0.0, 20.0,
-                                    float(defaults.get("AlcoholConsumption", 10.0)), 0.5)
-        with fc4:
-            inp_sbp = st.slider("Systolic BP", 90, 180,
-                                int(defaults.get("SystolicBP", 133)))
-            inp_dbp = st.slider("Diastolic BP", 60, 120,
-                                int(defaults.get("DiastolicBP", 91)))
-            inp_chol = st.slider("Total Cholesterol", 150.0, 300.0,
-                                 float(defaults.get("CholesterolTotal", 226.0)), 1.0)
-            inp_gender = st.selectbox("Gender", [0, 1],
-                                      index=int(defaults.get("Gender", 1)),
-                                      format_func=lambda x: "Male" if x else "Female")
+            feature_names = [
+                "Age", "Gender", "Ethnicity", "EducationLevel", "BMI", "Smoking",
+                "AlcoholConsumption", "PhysicalActivity", "DietQuality", "SleepQuality",
+                "FamilyHistoryAlzheimers", "CardiovascularDisease", "Diabetes", "Depression",
+                "HeadInjury", "Hypertension", "SystolicBP", "DiastolicBP", "CholesterolTotal",
+                "CholesterolLDL", "CholesterolHDL", "CholesterolTriglycerides", "MMSE",
+                "FunctionalAssessment", "MemoryComplaints", "BehavioralProblems", "ADL",
+                "Confusion", "Disorientation", "PersonalityChanges",
+                "DifficultyCompletingTasks", "Forgetfulness",
+            ]
+            input_vals = {k: defaults.get(k, 0) for k in feature_names}
+            input_vals.update({
+                "Age": inp_age, "Gender": inp_gender, "BMI": inp_bmi,
+                "AlcoholConsumption": inp_alcohol, "PhysicalActivity": inp_phys,
+                "DietQuality": inp_diet, "SleepQuality": inp_sleep,
+                "SystolicBP": inp_sbp, "DiastolicBP": inp_dbp,
+                "CholesterolTotal": inp_chol, "MMSE": inp_mmse,
+                "FunctionalAssessment": inp_func, "MemoryComplaints": inp_memory,
+                "BehavioralProblems": inp_behav, "ADL": inp_adl,
+                "Confusion": inp_confusion,
+            })
+            input_df = pd.DataFrame([input_vals])[feature_names]
 
-        # Build full feature vector (32 features in correct order)
-        feature_names = [
-            "Age", "Gender", "Ethnicity", "EducationLevel", "BMI", "Smoking",
-            "AlcoholConsumption", "PhysicalActivity", "DietQuality", "SleepQuality",
-            "FamilyHistoryAlzheimers", "CardiovascularDisease", "Diabetes", "Depression",
-            "HeadInjury", "Hypertension", "SystolicBP", "DiastolicBP", "CholesterolTotal",
-            "CholesterolLDL", "CholesterolHDL", "CholesterolTriglycerides", "MMSE",
-            "FunctionalAssessment", "MemoryComplaints", "BehavioralProblems", "ADL",
-            "Confusion", "Disorientation", "PersonalityChanges",
-            "DifficultyCompletingTasks", "Forgetfulness",
-        ]
+        else:
+            # ── Dataset 2 inputs (demographic/lifestyle features) ──
+            d2_info = data_info_d2 or {}
+            fc1, fc2, fc3 = st.columns(3)
+            with fc1:
+                inp_age2 = st.slider("Age", 50, 94, int(defaults.get("Age", 72)), key="d2_age")
+                inp_edu = st.slider("Education Level (years)", 0, 19, int(defaults.get("Education Level", 10)), key="d2_edu")
+                inp_bmi2 = st.slider("BMI", 18.5, 35.0, float(defaults.get("BMI", 26.8)), 0.1, key="d2_bmi")
+                inp_cog = st.slider("Cognitive Test Score", 30, 99, int(defaults.get("Cognitive Test Score", 65)), key="d2_cog")
+                inp_gender2 = st.selectbox("Gender", ["Female", "Male"], index=0, key="d2_gender")
+                inp_country = st.selectbox("Country", sorted(["Argentina","Australia","Brazil","Canada","China","France","Germany","India","Italy","Japan","Mexico","Norway","Russia","Saudi Arabia","South Africa","South Korea","Spain","Sweden","UK","USA"]), index=6, key="d2_country")
+            with fc2:
+                inp_genetic = st.selectbox("Genetic Risk Factor (APOE-ε4)", ["No", "Yes"], key="d2_genetic")
+                inp_family = st.selectbox("Family History of Alzheimer's", ["No", "Yes"], key="d2_family")
+                inp_diabetes = st.selectbox("Diabetes", ["No", "Yes"], key="d2_diabetes")
+                inp_hyper = st.selectbox("Hypertension", ["No", "Yes"], key="d2_hyper")
+                inp_chol2 = st.selectbox("Cholesterol Level", ["Normal", "High"], key="d2_chol")
+                inp_smoking = st.selectbox("Smoking Status", ["Never", "Former", "Current"], key="d2_smoking")
+                inp_alcohol2 = st.selectbox("Alcohol Consumption", ["Never", "Occasionally", "Regularly"], key="d2_alcohol")
+            with fc3:
+                inp_phys2 = st.selectbox("Physical Activity Level", ["Low", "Medium", "High"], key="d2_phys")
+                inp_depr = st.selectbox("Depression Level", ["Low", "Medium", "High"], key="d2_depr")
+                inp_sleep2 = st.selectbox("Sleep Quality", ["Poor", "Average", "Good"], index=2, key="d2_sleep")
+                inp_diet2 = st.selectbox("Dietary Habits", ["Unhealthy", "Average", "Healthy"], index=1, key="d2_diet")
+                inp_urban = st.selectbox("Urban vs Rural Living", ["Rural", "Urban"], key="d2_urban")
+                inp_employ = st.selectbox("Employment Status", ["Employed", "Retired", "Unemployed"], key="d2_employ")
+                inp_marital = st.selectbox("Marital Status", ["Married", "Single", "Widowed"], key="d2_marital")
 
-        # Start with defaults, override with user inputs
-        input_vals = {k: defaults.get(k, 0) for k in feature_names}
-        input_vals.update({
-            "Age": inp_age, "Gender": inp_gender, "BMI": inp_bmi,
-            "AlcoholConsumption": inp_alcohol, "PhysicalActivity": inp_phys,
-            "DietQuality": inp_diet, "SleepQuality": inp_sleep,
-            "SystolicBP": inp_sbp, "DiastolicBP": inp_dbp,
-            "CholesterolTotal": inp_chol, "MMSE": inp_mmse,
-            "FunctionalAssessment": inp_func, "MemoryComplaints": inp_memory,
-            "BehavioralProblems": inp_behav, "ADL": inp_adl,
-            "Confusion": inp_confusion,
-        })
+            # Build D2 feature vector — raw columns, preprocessor handles encoding
+            d2_raw_cols = [
+                "Age", "Education Level", "BMI", "Cognitive Test Score",
+                "Gender", "Diabetes", "Hypertension", "Cholesterol Level",
+                "Urban vs Rural Living",
+            ]
+            # Add columns with special characters dynamically
+            d2_info_feats = d2_info.get("binary_features", []) if d2_info else []
+            family_col = next((c for c in d2_info_feats if "Family" in c), "Family History of Alzheimer's")
+            genetic_col = next((c for c in d2_info_feats if "Genetic" in c), "Genetic Risk Factor (APOE-ε4 allele)")
+            ordinal_cols = d2_info.get("ordinal_features", []) if d2_info else []
+            nominal_cols = d2_info.get("nominal_features", []) if d2_info else []
+            all_raw_cols = (d2_info.get("numerical_features", []) +
+                           d2_info.get("binary_features", []) +
+                           d2_info.get("ordinal_features", []) +
+                           d2_info.get("nominal_features", []))
 
-        input_df = pd.DataFrame([input_vals])[feature_names]
+            input_vals = {k: defaults.get(k, "") for k in all_raw_cols}
+            input_vals.update({
+                "Age": inp_age2, "Education Level": inp_edu, "BMI": inp_bmi2,
+                "Cognitive Test Score": inp_cog, "Gender": inp_gender2,
+                "Diabetes": inp_diabetes, "Hypertension": inp_hyper,
+                "Cholesterol Level": inp_chol2, "Urban vs Rural Living": inp_urban,
+                family_col: inp_family, genetic_col: inp_genetic,
+                "Physical Activity Level": inp_phys2, "Depression Level": inp_depr,
+                "Air Pollution Exposure": defaults.get("Air Pollution Exposure", "Medium"),
+                "Social Engagement Level": defaults.get("Social Engagement Level", "Medium"),
+                "Income Level": defaults.get("Income Level", "Medium"),
+                "Stress Levels": defaults.get("Stress Levels", "Medium"),
+                "Sleep Quality": inp_sleep2, "Dietary Habits": inp_diet2,
+                "Country": inp_country, "Smoking Status": inp_smoking,
+                "Alcohol Consumption": inp_alcohol2,
+                "Employment Status": inp_employ, "Marital Status": inp_marital,
+            })
+            input_df = pd.DataFrame([input_vals])[all_raw_cols]
 
-        if st.button("\U0001f52c  Run Prediction", type="primary", use_container_width=True):
+        if st.button("Run Prediction", type="primary", use_container_width=True):
             try:
                 X_processed = preprocessor.transform(input_df)
-
-                # Get prediction and probability
                 pred_class = int(pred_model.predict(X_processed)[0])
                 if hasattr(pred_model, "predict_proba"):
                     pred_prob = float(pred_model.predict_proba(X_processed)[0][1])
-                elif hasattr(pred_model, "decision_function"):
-                    from scipy.special import expit
-                    pred_prob = float(expit(pred_model.decision_function(X_processed)[0]))
                 else:
                     pred_prob = float(pred_class)
 
-                # Display result
                 divider()
                 st.markdown("### Prediction Result")
                 rc1, rc2, rc3 = st.columns(3)
@@ -1278,7 +1438,6 @@ the individual result.
                         <div style="font-size:1.8rem;font-weight:800;color:white;">{tier}</div>
                     </div>""", unsafe_allow_html=True)
 
-                # SHAP waterfall for this prediction
                 divider()
                 st.markdown("### SHAP Explanation for This Prediction")
                 try:
@@ -1287,38 +1446,37 @@ the individual result.
                         explainer = shap.TreeExplainer(pred_model)
                         shap_values = explainer.shap_values(X_processed)
                     else:
-                        explainer = shap.Explainer(pred_model, preprocessor.transform(df1.drop(columns=["Diagnosis", "DoctorInCharge", "PatientID"], errors="ignore").head(100)))
-                        shap_values = explainer.shap_values(X_processed)
+                        st.info("SHAP waterfall is only available for tree-based models.")
+                        shap_values = None
 
-                    import matplotlib
-                    matplotlib.use("Agg")
-                    import matplotlib.pyplot as plt
+                    if shap_values is not None:
+                        import matplotlib
+                        matplotlib.use("Agg")
+                        import matplotlib.pyplot as plt
 
-                    if isinstance(shap_values, list):
-                        sv = shap_values[1] if len(shap_values) > 1 else shap_values[0]
-                    else:
-                        sv = shap_values
+                        if isinstance(shap_values, list):
+                            sv = shap_values[1] if len(shap_values) > 1 else shap_values[0]
+                        else:
+                            sv = shap_values
 
-                    exp = shap.Explanation(
-                        values=sv[0] if sv.ndim > 1 else sv,
-                        base_values=explainer.expected_value[1] if isinstance(explainer.expected_value, (list, np.ndarray)) and len(explainer.expected_value) > 1 else explainer.expected_value,
-                        data=X_processed[0] if hasattr(X_processed, '__getitem__') else X_processed,
-                        feature_names=feature_names,
-                    )
-                    fig_wf, ax_wf = plt.subplots(figsize=(10, 8))
-                    shap.plots.waterfall(exp, max_display=12, show=False)
-                    st.pyplot(plt.gcf())
-                    plt.close()
+                        proc_feat_names = (data_info if t4_is_d1 else data_info_d2 or {}).get("feature_names", [])
+                        exp = shap.Explanation(
+                            values=sv[0] if sv.ndim > 1 else sv,
+                            base_values=explainer.expected_value[1] if isinstance(explainer.expected_value, (list, np.ndarray)) and len(explainer.expected_value) > 1 else explainer.expected_value,
+                            data=X_processed[0] if hasattr(X_processed, '__getitem__') else X_processed,
+                            feature_names=proc_feat_names if proc_feat_names else None,
+                        )
+                        fig_wf, ax_wf = plt.subplots(figsize=(10, 8))
+                        shap.plots.waterfall(exp, max_display=12, show=False)
+                        st.pyplot(plt.gcf())
+                        plt.close()
 
-                    insight_box(
-                        "This waterfall plot shows how each feature contributed to <strong>this specific "
-                        "patient's prediction</strong>. Red bars push the prediction toward Alzheimer's "
-                        "(positive class), blue bars push away. The final prediction is the sum of the "
-                        "base value plus all feature contributions."
-                    )
+                        insight_box(
+                            "This waterfall plot shows how each feature contributed to <strong>this specific "
+                            "prediction</strong>. Red bars push toward Alzheimer's, blue bars push away."
+                        )
                 except Exception as e:
                     st.info(f"SHAP waterfall could not be generated for this model type: {e}")
-                    st.markdown("*SHAP waterfall plots work best with tree-based models (Decision Tree, Random Forest, XGBoost).*")
 
             except Exception as e:
                 st.error(f"Prediction error: {e}")
@@ -1332,7 +1490,8 @@ st.markdown("""
 <div class="app-footer">
     <strong>MSIS 522 — Analytics & Machine Learning</strong><br>
     Alzheimer's Disease Classification Project<br>
-    Dataset: Rabie El Kharoua (2024) &middot; DOI: 10.34740/kaggle/dsv/8668279<br>
-    Built with Streamlit &middot; scikit-learn &middot; XGBoost &middot; SHAP
+    Dataset 1: Rabie El Kharoua (2024) &middot; <em>Alzheimer's Disease Dataset</em> &middot; DOI: 10.34740/kaggle/dsv/8668279<br>
+    Dataset 2: ysamide &middot; <em>AlzheimersPrediction</em> &middot; <a href="https://huggingface.co/datasets/ysamide/AlzheimersPrediction" style="color:var(--text-muted);">Hugging Face Datasets</a><br>
+    Built with Streamlit &middot; scikit-learn &middot; XGBoost &middot; Keras/TensorFlow &middot; SHAP
 </div>
 """, unsafe_allow_html=True)

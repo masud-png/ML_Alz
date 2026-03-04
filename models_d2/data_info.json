@@ -1,0 +1,134 @@
+{
+  "numerical_features": [
+    "Age",
+    "Education Level",
+    "BMI",
+    "Cognitive Test Score"
+  ],
+  "binary_features": [
+    "Gender",
+    "Diabetes",
+    "Hypertension",
+    "Cholesterol Level",
+    "Urban vs Rural Living",
+    "Family History of Alzheimer\u2019s",
+    "Genetic Risk Factor (APOE-\u03b54 allele)"
+  ],
+  "ordinal_features": [
+    "Physical Activity Level",
+    "Depression Level",
+    "Air Pollution Exposure",
+    "Social Engagement Level",
+    "Income Level",
+    "Stress Levels",
+    "Sleep Quality",
+    "Dietary Habits"
+  ],
+  "ordinal_categories": [
+    [
+      "Low",
+      "Medium",
+      "High"
+    ],
+    [
+      "Low",
+      "Medium",
+      "High"
+    ],
+    [
+      "Low",
+      "Medium",
+      "High"
+    ],
+    [
+      "Low",
+      "Medium",
+      "High"
+    ],
+    [
+      "Low",
+      "Medium",
+      "High"
+    ],
+    [
+      "Low",
+      "Medium",
+      "High"
+    ],
+    [
+      "Poor",
+      "Average",
+      "Good"
+    ],
+    [
+      "Unhealthy",
+      "Average",
+      "Healthy"
+    ]
+  ],
+  "nominal_features": [
+    "Country",
+    "Smoking Status",
+    "Alcohol Consumption",
+    "Employment Status",
+    "Marital Status"
+  ],
+  "feature_names": [
+    "Age",
+    "Education Level",
+    "BMI",
+    "Cognitive Test Score",
+    "Gender",
+    "Diabetes",
+    "Hypertension",
+    "Cholesterol Level",
+    "Urban vs Rural Living",
+    "Family History of Alzheimer\u2019s",
+    "Genetic Risk Factor (APOE-\u03b54 allele)",
+    "Physical Activity Level",
+    "Depression Level",
+    "Air Pollution Exposure",
+    "Social Engagement Level",
+    "Income Level",
+    "Stress Levels",
+    "Sleep Quality",
+    "Dietary Habits",
+    "Country_Argentina",
+    "Country_Australia",
+    "Country_Brazil",
+    "Country_Canada",
+    "Country_China",
+    "Country_France",
+    "Country_Germany",
+    "Country_India",
+    "Country_Italy",
+    "Country_Japan",
+    "Country_Mexico",
+    "Country_Norway",
+    "Country_Russia",
+    "Country_Saudi Arabia",
+    "Country_South Africa",
+    "Country_South Korea",
+    "Country_Spain",
+    "Country_Sweden",
+    "Country_UK",
+    "Country_USA",
+    "Smoking Status_Current",
+    "Smoking Status_Former",
+    "Smoking Status_Never",
+    "Alcohol Consumption_Never",
+    "Alcohol Consumption_Occasionally",
+    "Alcohol Consumption_Regularly",
+    "Employment Status_Employed",
+    "Employment Status_Retired",
+    "Employment Status_Unemployed",
+    "Marital Status_Married",
+    "Marital Status_Single",
+    "Marital Status_Widowed"
+  ],
+  "target_column": "Alzheimer\u2019s Diagnosis",
+  "train_size": 51998,
+  "test_size": 22285,
+  "class_ratio": 0.7049083576510705,
+  "dataset_file": "alzheimers_prediction_dataset.csv"
+}

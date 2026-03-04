@@ -1,0 +1,25 @@
+{
+  "Logistic Regression": {
+    "C": 1.0,
+    "solver": "lbfgs",
+    "class_weight": "balanced"
+  },
+  "Decision Tree": {
+    "max_depth": 3,
+    "min_samples_leaf": 5
+  },
+  "Random Forest": {
+    "n_estimators": 200,
+    "max_depth": 8
+  },
+  "XGBoost": {
+    "n_estimators": 50,
+    "max_depth": 4,
+    "learning_rate": 0.05
+  },
+  "MLP Neural Network": {
+    "hidden": 64,
+    "lr": 0.001,
+    "dropout": 0.2
+  }
+}

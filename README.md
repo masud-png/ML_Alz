@@ -7,7 +7,7 @@ patient data. This project implements the complete data science workflow: explor
 analysis, model training and comparison, SHAP explainability, and interactive deployment
 via Streamlit.
 
-**Live App:** [https://alzheimers-ml-analysis.streamlit.app](https://alzheimers-ml-analysis.streamlit.app)
+**Live App:** [https://masud-png-ml-alz.streamlit.app](https://masud-png-ml-alz.streamlit.app)
 
 ---
 
@@ -17,7 +17,10 @@ via Streamlit.
   - Source: [Kaggle](https://www.kaggle.com/datasets/rabieelkharoua/alzheimers-disease-dataset)
   - DOI: 10.34740/kaggle/dsv/8668279
   - 2,149 patients × 32 clinical features → Binary classification (Diagnosis: 0/1)
-- **Secondary:** Alzheimer's Prediction Dataset (74,283 records, 24 features) — used for supplementary EDA
+- **Secondary:** AlzheimersPrediction by ysamide
+  - Source: [Hugging Face](https://huggingface.co/datasets/ysamide/AlzheimersPrediction)
+  - 74,283 records × 24 features (20 categorical, 4 numerical)
+  - Full pipeline run for cross-dataset comparison
 
 ## Model Performance
 
@@ -97,7 +100,7 @@ ML_Alz/
 
 ```bash
 # Clone the repository
-git clone https://github.com/YOUR_USERNAME/ML_Alz.git
+git clone https://github.com/masud-png/ML_Alz.git
 cd ML_Alz
 
 # Install dependencies

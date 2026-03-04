@@ -23,6 +23,7 @@ env/
 
 # Temp/log files
 *.log
+logs_d2_*.txt
 models/mlp_raw.json
 models/mlp_ypp.npy
 models/keras_done.flag

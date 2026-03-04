@@ -9,7 +9,10 @@ class KerasMLPWrapper:
 
     def _load(self):
         if self._model is None:
-            import tensorflow.keras as keras
+            try:
+                from tensorflow import keras
+            except ImportError:
+                import keras
             self._model = keras.models.load_model(self._path)
 
     def predict(self, X):

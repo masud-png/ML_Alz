@@ -1,0 +1,42 @@
+[
+  {
+    "Model": "Logistic Regression",
+    "Accuracy": 0.7127,
+    "Precision": 0.7082,
+    "Recall": 0.7138,
+    "F1-macro": 0.7087,
+    "AUC-ROC": 0.7901
+  },
+  {
+    "Model": "Decision Tree",
+    "Accuracy": 0.7261,
+    "Precision": 0.7213,
+    "Recall": 0.7272,
+    "F1-macro": 0.7221,
+    "AUC-ROC": 0.7842
+  },
+  {
+    "Model": "Random Forest",
+    "Accuracy": 0.7259,
+    "Precision": 0.7235,
+    "Recall": 0.7302,
+    "F1-macro": 0.723,
+    "AUC-ROC": 0.8021
+  },
+  {
+    "Model": "XGBoost",
+    "Accuracy": 0.7259,
+    "Precision": 0.7224,
+    "Recall": 0.7287,
+    "F1-macro": 0.7226,
+    "AUC-ROC": 0.8021
+  },
+  {
+    "Model": "MLP Neural Network",
+    "Accuracy": 0.7128,
+    "Precision": 0.7165,
+    "Recall": 0.7228,
+    "F1-macro": 0.7115,
+    "AUC-ROC": 0.7926
+  }
+]
