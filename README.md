@@ -7,7 +7,7 @@ patient data. This project implements the complete data science workflow: explor
 analysis, model training and comparison, SHAP explainability, and interactive deployment
 via Streamlit.
 
-**Live App:** [https://masud-png-ml-alz.streamlit.app](https://masud-png-ml-alz.streamlit.app)
+**Live App:** [https://masudl-hub-ml-alz.streamlit.app](https://masudl-hub-ml-alz.streamlit.app)
 
 ---
 
@@ -46,7 +46,7 @@ via Streamlit.
 
 ```
 ML_Alz/
-├── app.py                          # Streamlit app (4 tabs via st.tabs)
+├── streamlit_app.py                # Streamlit app (4 tabs via st.tabs)
 ├── alzheimers_data.csv             # Primary dataset (2,149 rows)
 ├── alzheimers_prediction_dataset.csv  # Secondary dataset (74,283 rows)
 ├── requirements.txt                # Pinned dependencies
@@ -100,14 +100,14 @@ ML_Alz/
 
 ```bash
 # Clone the repository
-git clone https://github.com/masud-png/ML_Alz.git
+git clone https://github.com/masudl-hub/ML_Alz.git
 cd ML_Alz
 
 # Install dependencies
 pip install -r requirements.txt
 
 # Run the Streamlit app (loads pre-trained models, no retraining needed)
-streamlit run app.py
+streamlit run streamlit_app.py
 ```
 
 ## Technical Details
