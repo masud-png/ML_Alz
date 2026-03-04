@@ -21,6 +21,12 @@ env/
 *.swo
 *~
 
+# Temp/log files
+*.log
+models/mlp_raw.json
+models/mlp_ypp.npy
+models/keras_done.flag
+
 # OS
 .DS_Store
 Thumbs.db
@@ -38,4 +44,4 @@ _build_app.py
 
 # Large data files (keep CSVs for reproducibility)
 *.h5
-*.keras
+# Note: .keras files are tracked (needed for Keras MLP model)
