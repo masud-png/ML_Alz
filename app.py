@@ -400,8 +400,8 @@ and Urban vs Rural Living. The target is <strong>Alzheimer's Diagnosis</strong> 
     bc4.metric("Categorical", len(cat_cols))
 
     # Preview
-    with st.expander("Preview raw data"):
-        st.dataframe(active_df.head(20), use_container_width=True, hide_index=True)
+    st.markdown("**Raw Data Preview**")
+    st.dataframe(active_df.head(20), use_container_width=True, hide_index=True)
 
     divider()
 
