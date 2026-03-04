@@ -129,28 +129,13 @@ def plotly_layout(**kwargs):
     defaults.update(kwargs)
     return defaults
 
-# ── Sidebar: Show Code Toggle ──────────────────────────────────────────────────
-with st.sidebar:
-    st.markdown('<div style="font-size:1.1rem;font-weight:800;color:var(--text-primary);letter-spacing:-0.01em;">Alzheimer\'s Classification</div><div style="font-size:0.78rem;color:var(--text-muted);margin-top:0.2rem;">ML Research Dashboard</div>', unsafe_allow_html=True)
-    st.markdown("---")
-    SHOW_CODE = st.toggle("\U0001f50d Show Code Behind Figures", value=False,
-                           help="Reveal the Python code that produced each figure, table, and metric")
-    st.markdown('<div style="font-size:0.72rem;color:var(--text-muted);margin-top:1rem;">Built with Streamlit, scikit-learn, XGBoost, Keras & SHAP</div>', unsafe_allow_html=True)
-
-    """Show the Python source behind a figure/metric when the sidebar toggle is on."""
-    if SHOW_CODE:
-        with st.expander(f"\U0001f4bb {label}", expanded=False):
-            st.code(code.strip(), language="python")
-
-# ── Sidebar: Inspect Code Toggle ───────────────────────────────────────────────
-with st.sidebar:
-    st.markdown("### \U0001f9e0 Alzheimer\'s ML")
-    st.markdown("---")
-    SHOW_CODE = st.toggle("\U0001f50d Inspect Code", value=False,
-                           help="Show the Python that produced each figure")
+# ── Show Code Toggle (top-right) ───────────────────────────────────────────────
+_toggle_col1, _toggle_col2 = st.columns([5, 1])
+with _toggle_col2:
+    SHOW_CODE = st.toggle("\U0001f50d Code", value=False, help="Show the Python behind each figure")
 
 def show_code(code, label="View Python Code"):
-    """Render a code expander when the sidebar toggle is on."""
+    """Render a code expander when the toggle is on."""
     if SHOW_CODE:
         with st.expander(f"\U0001f4bb {label}", expanded=False):
             st.code(code.strip(), language="python")
